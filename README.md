@@ -53,6 +53,14 @@ extensions:
       rawHtml: "off"
 ```
 
+To keep checking HTML while permitting reviewed inline formatting, use
+`rawHtmlAllowTags: [br, small, span]` instead of `rawHtml: "off"`. Only these
+three tag names are supported, and each is opt-in. `small` and `span` must be
+properly nested and balanced within the same Markdown inline block (a table
+cell counts); `br` is a void tag. Unknown tags, block HTML, and unbalanced pairs
+still produce warnings. This option only changes diagnostics, never the
+rendered HTML, and does not sanitize HTML.
+
 ## What you get
 
 Pick by what you are writing. Every row is a marker (or a word on one) that the
