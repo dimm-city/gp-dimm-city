@@ -2000,6 +2000,39 @@ describe("raw HTML in the markdown", () => {
     expect(types("## 4. Ideal\n\n@callout example\n\nx\n\n@end-callout")).toEqual([]);
     expect(types("<div>x</div>", { rawHtml: "off" })).toEqual([]);
   });
+  test("reviewed inline tags are opt-in, with a balanced pair or a void br", () => {
+    const src = 'A <span class="dc-ap free">0 AP</span> <small>note</small><br>next';
+    const options = { rawHtmlAllowTags: ["br", "small", "span"] };
+    expect(types(src)).toHaveLength(5);
+    expect(types(src, options)).toEqual([]);
+    expect(types(src, { rawHtmlAllowTags: ["br"] })).toHaveLength(4);
+    const plain = createMarkdownRenderer([{ name: "gp-dimm-city", plugin: dimmCityPlugin, options: {}, markers }]).render(src);
+    const reviewed = createMarkdownRenderer([{ name: "gp-dimm-city", plugin: dimmCityPlugin, options, markers }]).render(src);
+    expect(reviewed).toBe(plain);
+    expect(types('A <SPAN class="mine"><small>note</small></SPAN><br />', options)).toEqual([]);
+  });
+  test("unbalanced or crossing inline pairs still warn, including table cells", () => {
+    const options = { rawHtmlAllowTags: ["br", "small", "span"] };
+    expect(types("A <span>not closed", options)).toHaveLength(1);
+    expect(types("A <span><small>x</span></small>", options)).toHaveLength(4);
+    expect(types("A <small />x</small>", options)).toHaveLength(2);
+    expect(types("| A | B |\n|---|---|\n| <small>not closed | text |", options)).toHaveLength(1);
+    expect(types("<span>open\n\nnew paragraph</span>", options)).toHaveLength(2);
+  });
+  test("reviewing inline tags never permits other tags or block HTML", () => {
+    const options = { rawHtmlAllowTags: ["br", "small", "span", "div", "a"] };
+    expect(types('A <a href="#x">link</a>', options)).toHaveLength(2);
+    expect(types("<div>block</div>", options)).toHaveLength(1);
+    expect(types("<table><tr><td>x</td></tr></table>", options)).toHaveLength(1);
+    expect(types("A <span>reviewed</span><img src=\"x\">", options)).toHaveLength(1);
+  });
+});
+
+test("a district section uses its existing lore and neon styles without an unused class", () => {
+  const { html, warnings } = renderGp("@section district\n\n### The Dark\n\nLore.\n\n@end-section");
+  expect(warnings).toEqual([]);
+  expect(html).toContain('class="section dc-section-panel dc-section-lore dc-lit"');
+  expect(html).not.toContain("dc-section-district");
 });
 
 describe("steps and examples", () => {
@@ -2285,6 +2318,40 @@ describe("@page inside a specialty", () => {
     const named = renderGp(doc("@page wall-2")).html;
     expect(named).toMatch(/<div class="page dc-page-wall-2[ "]/);
     expect(named).not.toMatch(/class="page[^"]*dc-page-wall-3/);
+  });
+
+  test("a page after sibling skills continues only the current skill", () => {
+    const src = [
+      "@specialty wirephreak", "@learning-path", "### Path One",
+      "@skill", "#### First", "First body.",
+      "@skill", "#### Second", "Second body.",
+      "@skill", "#### Third", "Third body.",
+      "@page", "More of Third.", "@skill", "#### Fourth", "Fourth body.",
+      "@end-learning-path", "@end-specialty",
+    ].join("\n\n");
+    const { html, warnings } = renderGp(src);
+    expect(warnings).toEqual([]);
+    expect(html.match(/class="dc-learning-path dc-path-block dc-path-cont"/g)).toHaveLength(1);
+    expect(html).toContain('<span class="dc-tab-tier">WPH1.4</span>');
+    expect(html.match(/dc-skill-card dc-skill-card-cont/g)).toHaveLength(1);
+    expect(html).toContain('name="third"');
+    expect(html).toContain("More of Third.");
+  });
+
+  test("a sibling learning path replaces the previous path before a page", () => {
+    const src = [
+      "@specialty proxy", "@learning-path", "### Path One",
+      "@skill", "#### First", "First body.",
+      "@learning-path", "### Path Two", "@skill", "#### Second", "Second body.",
+      "@page", "More of Second.", "@skill", "#### Third", "Third body.",
+      "@end-learning-path", "@end-specialty",
+    ].join("\n\n");
+    const { html, warnings } = renderGp(src);
+    expect(warnings).toEqual([]);
+    expect(html.match(/class="dc-learning-path dc-path-block dc-path-cont"/g)).toHaveLength(1);
+    expect(html).toMatch(/dc-path-cont" data-path-ref="PRX2"/);
+    expect(html).toContain('<span class="dc-tab-tier">PRX2.2</span>');
+    expect(html.match(/dc-skill-card dc-skill-card-cont/g)).toHaveLength(1);
   });
 
   test("a card the page cuts goes on as a continuation", () => {

@@ -743,7 +743,32 @@ function endsWithColon(inline) {
 // any rule of this plugin adds HTML of its own, so only the author's is seen.
 // `rawHtml: 'off'` in the extension's options turns it off for a book that means
 // its HTML (the design guide's specimen stages).
-function rawHtmlWarnings(state) {
+// A book can instead review only br/small/span through rawHtmlAllowTags. A
+// paired tag must balance within the inline block; block HTML stays reported.
+function rawHtmlWarnings(state, allowTags = []) {
+  const allowed = new Set((Array.isArray(allowTags) ? allowTags : [])
+    .filter((tag) => ['br', 'small', 'span'].includes(tag)));
+  const reviewedInline = (children) => {
+    const reviewed = new Set();
+    const pairs = [];
+    const stack = [];
+    let unbalanced = false;
+    for (const child of children) {
+      if (child.type !== 'html_inline') continue;
+      const tag = /^<(\/?)([a-z][a-z0-9-]*)\b[^>]*>$/i.exec(child.content.trim());
+      if (!tag || !allowed.has(tag[2].toLowerCase())) continue;
+      const name = tag[2].toLowerCase();
+      if (name === 'br') {
+        if (!tag[1]) reviewed.add(child);
+      } else if (!tag[1] && !/\/\s*>$/.test(child.content)) {
+        stack.push({ name, token: child });
+      } else if (tag[1] && stack.at(-1)?.name === name) {
+        pairs.push(stack.pop().token, child);
+      } else unbalanced = true;
+    }
+    if (!unbalanced && stack.length === 0) for (const token of pairs) reviewed.add(token);
+    return reviewed;
+  };
   const report = (tok, line) => {
     const html = tok.content.trim();
     if (!html || html.startsWith('<!--')) return;
@@ -763,7 +788,9 @@ function rawHtmlWarnings(state) {
     if (tok.map) near = tok.map;
     if (tok.type === 'html_block' && written(tok.map, tok.content)) report(tok, tok.map[0] + 1);
     else if (tok.type === 'inline') {
-      for (const child of tok.children || []) if (child.type === 'html_inline' && written(near, child.content)) report(child, near[0] + 1);
+      const children = tok.children || [];
+      const reviewed = reviewedInline(children);
+      for (const child of children) if (child.type === 'html_inline' && !reviewed.has(child) && written(near, child.content)) report(child, near[0] + 1);
     }
   }
 }
@@ -1452,7 +1479,10 @@ function dcPageScopes(state) {
   for (const tok of state.tokens) {
     const kind = tok.type === 'layout_marker' ? tok.meta.kind : null;
     if (PAGE_SCOPES.includes(kind)) {
-      if (kind !== 'skill') while (open.length && open.at(-1).kind === 'skill') open.pop();
+      // Core auto-closes a sibling and everything inside it. Mirror that
+      // here, or a later @page closes/reopens skills and paths already gone.
+      const depth = PAGE_SCOPES.indexOf(kind);
+      while (open.length && PAGE_SCOPES.indexOf(open.at(-1).kind) >= depth) open.pop();
       open.push({ kind, attrs: tok.meta.attrs || {} });
     } else if (kind?.startsWith('end-') && PAGE_SCOPES.includes(kind.slice(4))) {
       const at = open.findLastIndex((s) => s.kind === kind.slice(4));
@@ -2355,7 +2385,7 @@ export const markers = {
       // A scene's obstacle the crew must beat (a chase leg, a heist beat): hazard chrome (section.css).
       challenge: 'dc-section-panel dc-section-challenge',
       // A lore sheet for a place: its tag is lit (styles/components/neon.css).
-      district: 'dc-section-panel dc-section-lore dc-section-district dc-lit',
+      district: 'dc-section-panel dc-section-lore dc-lit',
       catalog: 'dc-section-panel dc-catalog',
       weapons: 'dc-section-panel dc-catalog dc-section-weapons',
       explosives: 'dc-section-panel dc-catalog dc-section-explosives',
@@ -2449,7 +2479,7 @@ export default function dimmCityPlugin(md, options = {}) {
   Token ??= new md.core.State('', md, {}).Token;
   registerSkillContinueBridge(md);
 
-  if (options.rawHtml !== 'off') md.core.ruler.push('dc_raw_html', rawHtmlWarnings);
+  if (options.rawHtml !== 'off') md.core.ruler.push('dc_raw_html', (state) => rawHtmlWarnings(state, options.rawHtmlAllowTags));
   md.core.ruler.push('dc_alerts', dcAlertsTransform);
   md.core.ruler.push('dc_rows', dcRows);
   md.core.ruler.push('dc_steps', dcSteps);
