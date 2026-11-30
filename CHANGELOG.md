@@ -5,6 +5,32 @@ All notable changes to gp-dimm-city are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The release workflow refuses to
 cut a version that has no `## [X.Y.Z]` heading below.
 
+## [1.10.6] - Unreleased
+
+Staged on `release/1.10.6`; not yet published.
+
+### Fixed
+
+- **Page continuations track the current skill and learning path.** Opening a
+  sibling scope now replaces the previous one, matching Gutterpress's automatic
+  closing behavior. A later `@page` no longer emits closing markers for scopes
+  already closed or adds an empty duplicate learning-path wrapper. Card content
+  and continuation numbering are retained.
+- **Internal continuation bookkeeping does not become unstyled classes.**
+  Specialty and skill continuation origins stay on tokens after their temporary
+  class hooks are removed. The unused district class is also removed; the
+  existing lore and neon styles remain.
+- **An H2 with the H3 look keeps H3 word spacing.** `h2.dc-h3` resets both the
+  title face's word spacing and the heading-fit space token, so correcting an
+  outline's heading levels does not widen its printed label.
+
+### Added
+
+- **Reviewed inline HTML without disabling HTML warnings.** The opt-in
+  `rawHtmlAllowTags` option accepts `br`, `small` and `span`. Paired tags must
+  nest and balance within one inline block; `br` is void. Unknown tags, block
+  HTML and unbalanced pairs still warn, and the rendered HTML is unchanged.
+
 ## [1.10.5] - 2026-11-24
 
 ### Fixed
