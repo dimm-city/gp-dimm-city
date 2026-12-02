@@ -38,7 +38,7 @@ A `citizen-file` page has a 0.875 in top margin. Margins swap per recto and vers
 | `@page chapter-start` | none | A chapter opener |
 | `@page citizen-file` | `p.N`, `c.N` | A Citizen File walkthrough page, 0.875 in from the top |
 | `@page specialty-catalog` | `p.N`, `c.N` | The specialty catalog: a two-page spread that opens on a left page |
-| `@page wall-1` … `wall-14` | `p.N`, `c.N` | A wall instead of the brick (below) |
+| `@page wall-2`, `wall-4`, `wall-6`, `wall-7`, `wall-10`, `wall-11`, `wall-14` | `p.N`, `c.N` | A wall instead of the brick (below) |
 | `@page full-bleed` | none | Zero margins; full-bleed art (core's word; the raw `.dc-full-page` is styled the same) |
 | `@page blank` | none | A deliberately blank page (core's word) |
 
@@ -50,34 +50,27 @@ The folio and the chapter number print as stickers, never as bare type. The foli
 
 ### Stone walls
 
-Six walls can stand in for the brick on any page, over the whole sheet: write the word on the page, or add its class beside another page word.
+Seven walls can stand in for the brick on any page, over the whole sheet: write the word on the page, or add its class beside another page word.
 
 ```markdown
-@page wall-3
+@page wall-4
 
-@page chapter-start .dc-page-wall-3
+@page chapter-start .dc-page-wall-4
 
-@specialty .augmerc .dc-page-wall-3
+@specialty .augmerc .dc-page-wall-4
 ```
 
 | Word | Wall |
 |---|---|
-| `wall-1` | Coursed rubble: rough stones in rough courses, grimy and damaged |
 | `wall-2` | Ashlar: big dressed blocks, some double height, grimy and damaged |
-| `wall-3` | Random rubble: big rounded stones, no courses, grimy and damaged |
 | `wall-4` | Running bond: small bricks, half-lapped, grimy and damaged |
-| `wall-5` | Flagstone: flat slabs bedded in rough courses, grimy and damaged |
 | `wall-6` | Square setts: square blocks, half-lapped, grimy and damaged |
 | `wall-7` | Rusted steel plate: riveted plates under rust, with bullet holes, torch cuts and claw marks |
-| `wall-8` | Circuits set into the wall: a grey render with a few broken boards set into it |
-| `wall-9` | Moss and fungus: coursed rubble under moss, lichen, bracket fungi and creepers |
 | `wall-10` | Operating room: grimy clinical tiles with blood spatter, runs and filth |
 | `wall-11` | Into the aether: stone and metal plates torn by rifts that pull the wall in |
-| `wall-12` | A technosorcerer's lab: conduit, bulbs and LED strips, chalked circuit-sigils, shelves of jars and candles |
-| `wall-13` | A bazaar: stalls under faded awnings, bulb strings, hanging goods, crates along the foot |
 | `wall-14` | A priest's wall: the square setts of `wall-6` with soot rings, candle scorches, cracks from a point, ritual knife cuts and branded sigils |
 
-Walls 1 to 6 are the city's own stone: ash stone with grey joints, as dim, dirty, damp and dangerous as the brick, which is weathered the same way. Soot and dirt in the joints and run down the faces, damp streaks, wet patches and tide marks, mould and fungus, soot, scorches and grease stains, chips, cracks, bullet pocks, claw gouges torn into the stone, some fresh and some old, scratched tallies and glyphs, and specks and spatters of dried blood: grim, not gory. The heaviest marks are kept moderate where the text sits and some damage is left in the margins, so every page shows it and the white sheets on it still lead. Each repeats only every 12in or so, so a page never shows the same mark twice; all fourteen are drawn at 300 DPI, so they print sharp. Walls 7 to 13 are drawn, in their own colours, and wall 14 is wall 6 with a priest's marks on it; these eight repeat no sooner than a spread, which reads as one wall across the spine; everything on them already sits on its own paper, panel or chip, so nothing changes for the text. A specialty has no page of its own around it, so its wall class goes on `@specialty`: the class only names its pages, so nothing on them moves, and its art plate keeps its full-bleed page, on the same wall. The chapter chip keeps its colour on a wall page in a `specialty`, `rules` or `lore` chapter. In a chapter a book colours itself, wire the wall pages the same way as the chapter: `#ch-rules > .page.dc-page-wall-3 { page: dc-wall-3-rust; }`. A page word with chrome of its own (`contents`, `credits`, `intro`, `citizen-file`) keeps the brick, and a full-bleed plate never takes a wall.
+Walls 2, 4 and 6 are the city's own stone: ash stone with grey joints, as dim, dirty, damp and dangerous as the brick, which is weathered the same way. Soot and dirt in the joints and run down the faces, damp streaks, wet patches and tide marks, mould and fungus, soot, scorches and grease stains, chips, cracks, bullet pocks, claw gouges torn into the stone, some fresh and some old, scratched tallies and glyphs, and specks and spatters of dried blood: grim, not gory. The heaviest marks are kept moderate where the text sits and some damage is left in the margins, so every page shows it and the white sheets on it still lead. Each repeats only every 12in or so, so a page never shows the same mark twice; all seven are drawn at 300 DPI, so they print sharp. Walls 7, 10 and 11 are drawn, in their own colours, and wall 14 is wall 6 with a priest's marks on it; these four repeat no sooner than a spread, which reads as one wall across the spine; everything on them already sits on its own paper, panel or chip, so nothing changes for the text. A specialty has no page of its own around it, so its wall class goes on `@specialty`: the class only names its pages, so nothing on them moves, and its art plate keeps its full-bleed page, on the same wall. The chapter chip keeps its colour on a wall page in a `specialty`, `rules` or `lore` chapter. In a chapter a book colours itself, wire the wall pages the same way as the chapter: `#ch-rules > .page.dc-page-wall-4 { page: dc-wall-4-rust; }`. A page word with chrome of its own (`contents`, `credits`, `intro`, `citizen-file`) keeps the brick, and a full-bleed plate never takes a wall.
 
 ### Where pages break
 

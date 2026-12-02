@@ -2384,19 +2384,12 @@ export const markers = {
       'citizen-file': 'dc-page-citizen-file',
       'specialty-catalog': 'dc-page-specialty-catalog',
       // Stone walls instead of the brick (page-rules.css, dc-native.css §2d).
-      'wall-1': 'dc-page-wall-1',
       'wall-2': 'dc-page-wall-2',
-      'wall-3': 'dc-page-wall-3',
       'wall-4': 'dc-page-wall-4',
-      'wall-5': 'dc-page-wall-5',
       'wall-6': 'dc-page-wall-6',
       'wall-7': 'dc-page-wall-7',   // rusted steel plate (scripts/wall-metal.py)
-      'wall-8': 'dc-page-wall-8',   // circuits set into the wall (scripts/wall-circuit.py)
-      'wall-9': 'dc-page-wall-9',   // moss and fungus on stone (scripts/wall-moss.py)
       'wall-10': 'dc-page-wall-10', // a dingy operating room's tiles (scripts/wall-surgery.py)
       'wall-11': 'dc-page-wall-11', // metal and rock pulled into the aether (scripts/wall-aether.py)
-      'wall-12': 'dc-page-wall-12', // a technosorcerer's lab (scripts/wall-techlab.py)
-      'wall-13': 'dc-page-wall-13', // a bazaar's back wall (scripts/wall-bazaar.py)
       'wall-14': 'dc-page-wall-14', // wall 6's setts with a priest's marks: soot rings, sigils, knife cuts (scripts/wall-proxy.py)
     },
   },

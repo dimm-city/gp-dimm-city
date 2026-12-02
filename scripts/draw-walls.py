@@ -1,6 +1,6 @@
 """Draw every wall tile, a few at once, then write the walls' CSS.
 
-    python3 scripts/draw-walls.py            # every wall
+    python3 scripts/draw-walls.py            # every shipped wall
     python3 scripts/draw-walls.py moss metal # just these (scripts/wall-<name>.py)
     python3 scripts/draw-walls.py --jobs 3   # how many draw at once (default 2)
 
@@ -19,7 +19,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-WALLS = ["stone-rubble", "stone-coursed", "brick", "metal", "circuit", "moss", "surgery", "aether", "techlab", "bazaar", "proxy"]
+WALLS = ["stone-coursed", "brick", "metal", "surgery", "aether", "proxy"]
+# Retired walls (1, 3, 5, 8, 9, 12, 13): not shipped, but still drawn by name, e.g.
+#   python3 scripts/draw-walls.py stone-rubble circuit moss techlab bazaar
 AFTER = ["proxy"]     # drawn over images/wall-6.png (stone-coursed's), so after it
 
 

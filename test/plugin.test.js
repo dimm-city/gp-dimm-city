@@ -2264,7 +2264,7 @@ describe("@page inside a specialty", () => {
   // A specialty, its paths and skills run on across an @page: the plugin closes
   // them before the page and re-opens them after it (dcPageScopes).
   const doc = (page, between = "") => [
-    "@chapter specialty", "", "@specialty .augmerc .dc-page-wall-3", "",
+    "@chapter specialty", "", "@specialty .augmerc .dc-page-wall-4", "",
     "@learning-path", "", "### Path One", "", "@skill", "",
     "#### Skill A", "", "Text A.", "", between, page, "", "#### Skill B", "", "Text B.", "",
     "@end-learning-path", "", "@learning-path", "", "### Path Two", "", "@skill", "",
@@ -2285,11 +2285,11 @@ describe("@page inside a specialty", () => {
 
   test("the wall is the page's: a plain @page takes the specialty's, a named one its own", () => {
     const plain = renderGp(doc("@page")).html;
-    expect(plain).toMatch(/<div class="page dc-page-wall-3[ "]/);
-    expect(plain).not.toMatch(/dc-specialty augmerc dc-page-wall-3 dc-specialty-cont/);
+    expect(plain).toMatch(/<div class="page dc-page-wall-4[ "]/);
+    expect(plain).not.toMatch(/dc-specialty augmerc dc-page-wall-4 dc-specialty-cont/);
     const named = renderGp(doc("@page wall-2")).html;
     expect(named).toMatch(/<div class="page dc-page-wall-2[ "]/);
-    expect(named).not.toMatch(/class="page[^"]*dc-page-wall-3/);
+    expect(named).not.toMatch(/class="page[^"]*dc-page-wall-4/);
   });
 
   test("a card the page cuts goes on as a continuation", () => {
