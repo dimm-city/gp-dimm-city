@@ -28,12 +28,22 @@ const manifest = read("manifest.yaml").replace(/^[ \t]*#.*\n/gm, "");
 /** The chapters, in manifest order — the only `.md` entries in the manifest. */
 const chapters = [...manifest.matchAll(/^\s*-\s*(\S+\.md)\s*$/gm)].map((m) => m[1]);
 
+/** The finding codes the manifest's `checks:` turns off (raw_html: its specimen stages are HTML). */
+const checksOff = new Set(
+  [...(manifest.match(/^checks:\n((?:[ \t]+.*\n?)+)/m)?.[1] ?? "").matchAll(/^\s*([\w.-]+):\s*off\s*$/gm)].map((m) => m[1]),
+);
+
+/**
+ * Render a chapter and keep the warnings Gutterpress would report for this
+ * book: a finding whose code the manifest turns off is dropped, as the check
+ * runner drops it, and an info note (`flush_art`) is not a warning.
+ */
 function render(rel) {
-  // the guide's own manifest turns the raw-HTML warning off (its specimen stages are HTML)
   const md = createMarkdownRenderer([{ name: "gp-dimm-city", plugin, options: {}, markers }]);
   const env = {};
   const html = md.render(read(rel), env);
-  return { html, warnings: env.layoutWarnings ?? [] };
+  const warnings = (env.layoutWarnings ?? []).filter((w) => !checksOff.has(w.type) && (w.severity ?? "warning") !== "info");
+  return { html, warnings };
 }
 
 /** Core stamps every block with its source line; strip that so a prose edit above a specimen does not churn the snapshot. */
