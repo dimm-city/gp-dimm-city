@@ -154,7 +154,7 @@ written in the markdown, or from the book's own CSS, with the same effect. They
 are documented and kept; the defaults only make them needed less often.
 
 **Core Gutterpress classes (`gp-*`).** Image placement and size (`.gp-left`,
-`.gp-right`, `.gp-center`, `.gp-full`, `.gp-bleed`, `.gp-small`, `.gp-medium`,
+`.gp-right`, `.gp-center`, `.gp-full-width`, `.gp-full-height`, `.gp-full`, `.gp-bleed`, `.gp-small`, `.gp-medium`,
 `.gp-large`), pinning art to the page (`.gp-pin` with `.gp-top`, `.gp-bottom`,
 `.gp-flush`, `.gp-behind`), wrapping text around a shape (`.gp-shape`) and the
 fragmentation helpers (`.gp-no-break`, `.gp-break-before`) belong to Gutterpress,

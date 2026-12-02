@@ -1981,11 +1981,11 @@ describe("paste-up: rows and continuation sheets", () => {
 });
 
 // Warnings belong to Gutterpress, not the plugin: raw HTML is core's
-// source.markdown.raw-html check, and the plugin adds none of its own.
-test("the plugin reports nothing of its own: raw HTML and an unpaired sheet render without warnings", () => {
-  for (const src of ["<div>x</div>\n\nA <span>b</span><br>c", "@section panel .dc-half\n\n### A\n\nx\n\n@end-section"]) {
-    expect(renderGp(src).warnings, src).toEqual([]);
-  }
+// (`raw_html`, reported by the markdown check), and the plugin adds none of its own.
+test("the plugin reports nothing of its own: raw HTML is only core's raw_html, an unpaired sheet nothing", () => {
+  const types = (src) => renderGp(src).warnings.map((w) => w.type);
+  expect(new Set(types("<div>x</div>\n\nA <span>b</span><br>c"))).toEqual(new Set(["raw_html"]));
+  expect(types("@section panel .dc-half\n\n### A\n\nx\n\n@end-section")).toEqual([]);
 });
 
 test("a district section uses its existing lore and neon styles without an unused class", () => {
