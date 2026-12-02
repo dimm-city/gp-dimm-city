@@ -1948,7 +1948,6 @@ describe("@gear program", () => {
 
 describe("paste-up: rows and continuation sheets", () => {
   const sheet = (t, w = "") => `@section panel${w}\n\n### ${t}\n\nx\n\n@end-section`;
-  const rowWarnings = (src) => renderGp(src).warnings.filter((w) => w.type === "row_unpaired");
   test("two adjacent sheets whose widths complete a row are wrapped in div.dc-pu-row, widths kept on the sheets", () => {
     for (const [a, b] of [[" .dc-half", " .dc-half"], [" .dc-narrow", " .dc-wide"], [" .dc-wide", " .dc-narrow"]]) {
       const { html, warnings } = renderGp(`${sheet("A", a)}\n\n${sheet("B", b)}\n\nafter`);
@@ -1956,14 +1955,12 @@ describe("paste-up: rows and continuation sheets", () => {
       expect(html, a + b).toMatch(new RegExp(`^<div class="dc-pu-row">\\n<div class="section dc-section-panel dc-${a.slice(5)}"[^>]*><h3><span class="dc-fit"[^>]*>A</span></h3>[\\s\\S]*<div class="section dc-section-panel dc-${b.slice(5)}"[^>]*><h3><span class="dc-fit"[^>]*>B</span></h3>[\\s\\S]*</div></div>\\n<p>after</p>`));
     }
   });
-  test("a run of four halves is two rows; a sheet with no partner is reported and left alone", () => {
+  test("a run of four halves is two rows; a sheet with no partner is left alone", () => {
     const four = renderGp([1, 2, 3, 4].map((n) => sheet(`S${n}`, " .dc-half")).join("\n\n")).html;
     expect(four.match(/<div class="dc-pu-row">/g)).toHaveLength(2);
     for (const src of [sheet("A", " .dc-half"), `${sheet("A", " .dc-half")}\n\n${sheet("B", " .dc-wide")}`, `${sheet("A", " .dc-narrow")}\n\ntext\n\n${sheet("B", " .dc-wide")}`]) {
       expect(renderGp(src).html, src).not.toContain("dc-pu-row");
-      expect(rowWarnings(src).length, src).toBeGreaterThan(0);
     }
-    expect(rowWarnings(`${sheet("A")}\n\n${sheet("B")}`)).toEqual([]);
   });
   test("@row is no longer a marker", () => {
     expect(markers).not.toHaveProperty("row");
@@ -1983,49 +1980,12 @@ describe("paste-up: rows and continuation sheets", () => {
   });
 });
 
-describe("raw HTML in the markdown", () => {
-  const types = (src, options) => {
-    const env = {};
-    createMarkdownRenderer([{ name: "gp-dimm-city", plugin: dimmCityPlugin, options: options ?? {}, markers }]).render(src, env);
-    return (env.layoutWarnings ?? []).filter((w) => w.type === "raw_html");
-  };
-  test("each tag an author writes is reported on its line, in a block, inline and inside a table cell", () => {
-    expect(types("<div>\nx\n</div>").map((w) => w.line)).toEqual([1]);
-    expect(types("Text\n\nA <span>b</span> c").map((w) => w.line)).toEqual([3, 3]);
-    const cell = types("| Roll | Result |\n|---|---|\n| 20 | a <small>b<small> |\n| 11-19 | b |\n| 6-10 | c |\n| 2-5 | d |\n| 1 | e |");
-    expect(cell.map((w) => w.message.slice(0, 18))).toEqual(["Raw HTML (<small…>", "Raw HTML (<small…>"]);
-  });
-  test("a comment, the plugin's own HTML and a book that turns it off are not reported", () => {
-    expect(types("<!-- a note -->\n\nText.")).toEqual([]);
-    expect(types("## 4. Ideal\n\n@callout example\n\nx\n\n@end-callout")).toEqual([]);
-    expect(types("<div>x</div>", { rawHtml: "off" })).toEqual([]);
-  });
-  test("reviewed inline tags are opt-in, with a balanced pair or a void br", () => {
-    const src = 'A <span class="dc-ap free">0 AP</span> <small>note</small><br>next';
-    const options = { rawHtmlAllowTags: ["br", "small", "span"] };
-    expect(types(src)).toHaveLength(5);
-    expect(types(src, options)).toEqual([]);
-    expect(types(src, { rawHtmlAllowTags: ["br"] })).toHaveLength(4);
-    const plain = createMarkdownRenderer([{ name: "gp-dimm-city", plugin: dimmCityPlugin, options: {}, markers }]).render(src);
-    const reviewed = createMarkdownRenderer([{ name: "gp-dimm-city", plugin: dimmCityPlugin, options, markers }]).render(src);
-    expect(reviewed).toBe(plain);
-    expect(types('A <SPAN class="mine"><small>note</small></SPAN><br />', options)).toEqual([]);
-  });
-  test("unbalanced or crossing inline pairs still warn, including table cells", () => {
-    const options = { rawHtmlAllowTags: ["br", "small", "span"] };
-    expect(types("A <span>not closed", options)).toHaveLength(1);
-    expect(types("A <span><small>x</span></small>", options)).toHaveLength(4);
-    expect(types("A <small />x</small>", options)).toHaveLength(2);
-    expect(types("| A | B |\n|---|---|\n| <small>not closed | text |", options)).toHaveLength(1);
-    expect(types("<span>open\n\nnew paragraph</span>", options)).toHaveLength(2);
-  });
-  test("reviewing inline tags never permits other tags or block HTML", () => {
-    const options = { rawHtmlAllowTags: ["br", "small", "span", "div", "a"] };
-    expect(types('A <a href="#x">link</a>', options)).toHaveLength(2);
-    expect(types("<div>block</div>", options)).toHaveLength(1);
-    expect(types("<table><tr><td>x</td></tr></table>", options)).toHaveLength(1);
-    expect(types("A <span>reviewed</span><img src=\"x\">", options)).toHaveLength(1);
-  });
+// Warnings belong to Gutterpress, not the plugin: raw HTML is core's
+// source.markdown.raw-html check, and the plugin adds none of its own.
+test("the plugin reports nothing of its own: raw HTML and an unpaired sheet render without warnings", () => {
+  for (const src of ["<div>x</div>\n\nA <span>b</span><br>c", "@section panel .dc-half\n\n### A\n\nx\n\n@end-section"]) {
+    expect(renderGp(src).warnings, src).toEqual([]);
+  }
 });
 
 test("a district section uses its existing lore and neon styles without an unused class", () => {
