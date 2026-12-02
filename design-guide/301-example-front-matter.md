@@ -70,7 +70,7 @@ Thirteen chapters of dreams, dirt, and what bites back. Read them in any order -
 
 @end-section
 
-![Founders House](img/founder-house.png){.fg-art-founders-house .gp-pin .gp-bottom .gp-full}
+![Founders House](img/founder-house.png){.fg-art-founders-house .gp-pin .gp-bottom .gp-full-width .gp-flush}
 
 @page intro .dg-intro
 

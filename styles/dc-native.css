@@ -492,7 +492,7 @@
   padding-bottom: 0.75in;
 }
 /* Credits page as a full-height flex column so a pinned founders plate
-   (`.gp-pin .gp-bottom .gp-full`) seats on the sheet edge.
+   (`.gp-pin .gp-bottom .gp-full-width .gp-flush`) seats on the sheet edge.
 
    `min-height`, not `height`. A page whose credits fit is exactly one sheet
    either way, so the pin still seats on the sheet edge. An exact `height`
