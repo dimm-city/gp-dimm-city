@@ -24,15 +24,13 @@ Staged on `release/1.10.6`; not yet published.
   title face's word spacing and the heading-fit space token, so correcting an
   outline's heading levels does not widen its printed label.
 
-### Added
-
-- **Reviewed inline HTML without disabling HTML warnings.** The opt-in
-  `rawHtmlAllowTags` option accepts `br`, `small` and `span`. Paired tags must
-  nest and balance within one inline block; `br` is void. Unknown tags, block
-  HTML and unbalanced pairs still warn, and the rendered HTML is unchanged.
-
 ### Removed
 
+- **The package's own warnings.** Raw HTML is now reported by Gutterpress (finding code
+  `raw_html`), which a book turns off with `checks: { raw_html: off }` and skips a reviewed
+  line or table of with a `gp-check-disable` comment. The `rawHtml` and
+  `rawHtmlAllowTags` options are gone. A paste-up sheet with a width and no partner still
+  prints full width, but is no longer reported (`row_unpaired`).
 - **Walls 1, 3, 5, 8, 9, 12 and 13.** `@page wall-1`, `wall-3`, `wall-5`,
   `wall-8`, `wall-9`, `wall-12` and `wall-13` (and their `.dc-page-wall-N`
   classes, named pages and tiles in `images/`) are gone. The shipped walls are

@@ -1074,7 +1074,7 @@ components:
     css: styles/components/paste-up.css
     tokens: [--dc-pu-row-cols, --dc-pu-pair-gap]
     breaks: "a row is kept whole (break-inside: avoid)"
-    notes: "Two paste-up sheets side by side, each ending at its own last line, closing stickers at the foot. A sheet says its own width on its section line; when it is followed straight away by a sheet whose width completes the row (half and half, narrow and wide, wide and narrow), the plugin wraps the two in `div.dc-pu-row`, a grid whose columns are read off the first sheet (--dc-pu-row-cols). There is no row marker. A sheet with a width and no partner is reported (`row_unpaired`) and prints at the full width."
+    notes: "Two paste-up sheets side by side, each ending at its own last line, closing stickers at the foot. A sheet says its own width on its section line; when it is followed straight away by a sheet whose width completes the row (half and half, narrow and wide, wide and narrow), the plugin wraps the two in `div.dc-pu-row`, a grid whose columns are read off the first sheet (--dc-pu-row-cols). There is no row marker. A sheet with a width and no partner prints at the full width."
 
   - name: row
     status: retired

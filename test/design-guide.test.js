@@ -30,7 +30,7 @@ const chapters = [...manifest.matchAll(/^\s*-\s*(\S+\.md)\s*$/gm)].map((m) => m[
 
 function render(rel) {
   // the guide's own manifest turns the raw-HTML warning off (its specimen stages are HTML)
-  const md = createMarkdownRenderer([{ name: "gp-dimm-city", plugin, options: { rawHtml: "off" }, markers }]);
+  const md = createMarkdownRenderer([{ name: "gp-dimm-city", plugin, options: {}, markers }]);
   const env = {};
   const html = md.render(read(rel), env);
   return { html, warnings: env.layoutWarnings ?? [] };

@@ -38,28 +38,13 @@ the book works offline.
 
 `gutterpress ext list my-book` shows `gp-dimm-city@1.9.0 [npm; markdown, styles, snippets, components]`.
 
-## Raw HTML warning
+## Warnings
 
-The package reports every HTML tag written into a book's markdown as a
-warning on its line (`raw_html`): it cannot check HTML, and a tag left open
-styles everything after it. Write markdown or a marker instead. HTML comments
-are not reported. A book whose HTML is deliberate turns the warning off in its
-manifest:
-
-```yaml
-extensions:
-  - use: gp-dimm-city@1.10.3
-    options:
-      rawHtml: "off"
-```
-
-To keep checking HTML while permitting reviewed inline formatting, use
-`rawHtmlAllowTags: [br, small, span]` instead of `rawHtml: "off"`. Only these
-three tag names are supported, and each is opt-in. `small` and `span` must be
-properly nested and balanced within the same Markdown inline block (a table
-cell counts); `br` is a void tag. Unknown tags, block HTML, and unbalanced pairs
-still produce warnings. This option only changes diagnostics, never the
-rendered HTML, and does not sanitize HTML.
+The package reports nothing of its own. Gutterpress's checks report the
+problems in a book, raw HTML included (finding code `raw_html`). Gutterpress's
+validation guide shows how to turn a kind of finding off in `checks:`
+(`raw_html: off`) and how to skip a reviewed line or table with a
+`gp-check-disable` comment.
 
 ## What you get
 

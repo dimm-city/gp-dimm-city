@@ -737,64 +737,6 @@ function endsWithColon(inline) {
 
 // ── Document-wide rules ────────────────────────────────────────────────────
 
-// HTML an author writes into the markdown is reported, one warning per tag, on
-// its line: the package cannot check it, and a stray tag styles everything after
-// it. An HTML comment renders nothing and is not reported. It runs first, before
-// any rule of this plugin adds HTML of its own, so only the author's is seen.
-// `rawHtml: 'off'` in the extension's options turns it off for a book that means
-// its HTML (the design guide's specimen stages).
-// A book can instead review only br/small/span through rawHtmlAllowTags. A
-// paired tag must balance within the inline block; block HTML stays reported.
-function rawHtmlWarnings(state, allowTags = []) {
-  const allowed = new Set((Array.isArray(allowTags) ? allowTags : [])
-    .filter((tag) => ['br', 'small', 'span'].includes(tag)));
-  const reviewedInline = (children) => {
-    const reviewed = new Set();
-    const pairs = [];
-    const stack = [];
-    let unbalanced = false;
-    for (const child of children) {
-      if (child.type !== 'html_inline') continue;
-      const tag = /^<(\/?)([a-z][a-z0-9-]*)\b[^>]*>$/i.exec(child.content.trim());
-      if (!tag || !allowed.has(tag[2].toLowerCase())) continue;
-      const name = tag[2].toLowerCase();
-      if (name === 'br') {
-        if (!tag[1]) reviewed.add(child);
-      } else if (!tag[1] && !/\/\s*>$/.test(child.content)) {
-        stack.push({ name, token: child });
-      } else if (tag[1] && stack.at(-1)?.name === name) {
-        pairs.push(stack.pop().token, child);
-      } else unbalanced = true;
-    }
-    if (!unbalanced && stack.length === 0) for (const token of pairs) reviewed.add(token);
-    return reviewed;
-  };
-  const report = (tok, line) => {
-    const html = tok.content.trim();
-    if (!html || html.startsWith('<!--')) return;
-    const tag = (/^<\/?[a-zA-Z][a-zA-Z0-9-]*/.exec(html) || [html.slice(0, 20)])[0];
-    (state.env.layoutWarnings ??= []).push({
-      line,
-      type: 'raw_html',
-      message: `Raw HTML (${tag}${html.startsWith('</') ? '' : '…'}>): write markdown or a marker instead. The package cannot check HTML, and a tag left open styles everything after it.`,
-    });
-  };
-  // Only what is written in the source counts: Gutterpress adds HTML of its own
-  // (a marker's label="…"), which is not on the author's line.
-  const lines = state.src.split('\n');
-  const written = (map, html) => map && lines.slice(map[0], map[1]).join('\n').includes(html.trim().slice(0, 12));
-  let near = null; // a table cell's inline has no map of its own: its row's is the nearest
-  for (const tok of state.tokens) {
-    if (tok.map) near = tok.map;
-    if (tok.type === 'html_block' && written(tok.map, tok.content)) report(tok, tok.map[0] + 1);
-    else if (tok.type === 'inline') {
-      const children = tok.children || [];
-      const reviewed = reviewedInline(children);
-      for (const child of children) if (child.type === 'html_inline' && !reviewed.has(child) && written(near, child.content)) report(child, near[0] + 1);
-    }
-  }
-}
-
 /**
  * Transform `> [!TYPE]` blockquotes into DC-branded styled divs.
  *
@@ -1107,7 +1049,7 @@ function dcSteps(state) {
 // on its section line. A sheet followed straight away by one whose width completes
 // it (half and half, narrow and wide, wide and narrow) is wrapped with it in a
 // `div.dc-pu-row`, and paste-up.css reads the widths off the row. A sheet with a
-// width and no partner is reported and prints at full width.
+// width and no partner prints at full width.
 function widthOf(tok) {
   if (tok?.type !== 'layout_section_open') return 0;
   const cls = classesOf(tok).find((c) => c in PU_WIDTHS);
@@ -1137,11 +1079,6 @@ function dcRows(state) {
       i = secondEnd;
       continue;
     }
-    (state.env.layoutWarnings ??= []).push({
-      line: t[i].map ? t[i].map[0] + 1 : t[i].meta?.line ?? t[i].meta?.__line ?? 0,
-      type: 'row_unpaired',
-      message: 'This sheet has a width (.dc-half, .dc-narrow or .dc-wide) but the sheet straight after it does not complete the row, so it prints full width. Give the next sheet the other half (.dc-half), or the other side of 38/62 (.dc-wide after .dc-narrow, .dc-narrow after .dc-wide).',
-    });
     out.push(t[i]);
   }
   state.tokens = out;
@@ -2460,7 +2397,6 @@ export const markers = {
 /**
  * The default export Gutterpress loads. It registers the core rules, in an order
  * that matters:
- *   - dc_raw_html runs first, so it sees only the HTML the author wrote.
  *   - dc_alerts replaces each `> [!TYPE]` blockquote with html_block tokens, so
  *     the rules after it never see an alert as a quote.
  *   - dc_roll_the_die turns the phrase into tokens that dc_die_calls reads.
@@ -2476,11 +2412,10 @@ export const markers = {
  *   - dc_heading_fit is last, so it measures a heading's final text and leaves
  *     alone one another rule put markup in.
  */
-export default function dimmCityPlugin(md, options = {}) {
+export default function dimmCityPlugin(md) {
   Token ??= new md.core.State('', md, {}).Token;
   registerSkillContinueBridge(md);
 
-  if (options.rawHtml !== 'off') md.core.ruler.push('dc_raw_html', (state) => rawHtmlWarnings(state, options.rawHtmlAllowTags));
   md.core.ruler.push('dc_alerts', dcAlertsTransform);
   md.core.ruler.push('dc_rows', dcRows);
   md.core.ruler.push('dc_steps', dcSteps);
