@@ -31,6 +31,16 @@ Staged on `release/1.10.6`; not yet published.
   nest and balance within one inline block; `br` is void. Unknown tags, block
   HTML and unbalanced pairs still warn, and the rendered HTML is unchanged.
 
+### Removed
+
+- **Walls 1, 3, 5, 8, 9, 12 and 13.** `@page wall-1`, `wall-3`, `wall-5`,
+  `wall-8`, `wall-9`, `wall-12` and `wall-13` (and their `.dc-page-wall-N`
+  classes, named pages and tiles in `images/`) are gone. The shipped walls are
+  2, 4, 6, 7, 10, 11 and 14. The scripts that draw the retired walls stay in
+  `scripts/` (`python3 scripts/draw-walls.py stone-rubble circuit moss techlab
+  bazaar`), but `scripts/wall-tiles.py` writes CSS only for the shipped ones.
+  A book that names a retired wall falls back to the brick; move it to 2, 4 or 6.
+
 ## [1.10.5] - 2026-11-24
 
 ### Fixed

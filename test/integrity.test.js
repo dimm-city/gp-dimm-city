@@ -224,7 +224,7 @@ describe("file contracts", () => {
 
   // The app's viewer lays a block that has a page name as ONE run on that page
   // and never looks inside it, so a block that is not a .page (a specialty:
-  // `@specialty .augmerc .dc-page-wall-3`) names its wall on its children, and
+  // `@specialty .augmerc .dc-page-wall-4`) names its wall on its children, and
   // never on the art plate among them: named on the block, the plate was set
   // inside the wall's margins in the app (print was right). The plate takes
   // the wall's own margin-free page, dc-wall-N-full. In a chapter with a colour
@@ -249,8 +249,8 @@ describe("file contracts", () => {
       }
     });
     expect(bad).toEqual([]);
-    expect([...walls].sort((a, b) => a - b)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"]);
-    expect([...plates].sort((a, b) => a - b)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"]);
+    expect([...walls].sort((a, b) => a - b)).toEqual(["2", "4", "6", "7", "10", "11", "14"]);
+    expect([...plates].sort((a, b) => a - b)).toEqual(["2", "4", "6", "7", "10", "11", "14"]);
   });
 
   // Columns (css-architecture.md, "Column ownership"): this package owns NO column
