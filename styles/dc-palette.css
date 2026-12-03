@@ -200,8 +200,7 @@
 
   /* ── Page Geometry ──────────────────────────────────────────────────────
      The sheet is the book's (its manifest's preset or page size); a rule that
-     needs its size reads Gutterpress's --gp-page-width / --gp-page-height
-     with the dtrpg sheet as the fallback. */
+     needs its size reads Gutterpress's --gp-page-width / --gp-page-height. */
   --binding-margin: 0.5in;
 
   /* ── Shapes ───────────────────────────────────────────────────────────── */

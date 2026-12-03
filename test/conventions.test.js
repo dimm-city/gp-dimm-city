@@ -36,7 +36,7 @@ const CORE_HOOKS_READ_BY_CSS = [
   "--gp-column-rule", //   and to reset on a component that wants none
   "--gp-content-h", // read only
   "--gp-page-width", // read only: the sheet the book prints, for the full-page plates
-  "--gp-page-height", //   (each read has the dtrpg sheet as its fallback)
+  "--gp-page-height", //   and its height
   ".gp-alert", // the gutterpress-gfm-alerts extension's `> [!NOTE]` box, drawn as a callout so it never sits on the wall
   ".gp-alert-", //   its type classes (-note, -warning, -caution, ...) and its .gp-alert-title
 ];
