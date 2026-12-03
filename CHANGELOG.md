@@ -9,6 +9,26 @@ cut a version that has no `## [X.Y.Z]` heading below.
 
 Staged on `release/1.10.6`; not yet published.
 
+### Changed
+
+- **Needs Gutterpress 0.11.26 or later** (was 0.11.22), in `engines.gutterpress`
+  and the README. The package is 67 MB with its 300 DPI walls, and Gutterpress
+  before 0.11.26 refuses an npm plugin over 50 MB.
+  The stylesheets' fallback sheet size for Gutterpress before 0.11.23
+  (`var(--gp-page-width, 8.625in)`, `var(--gp-page-height, 11.25in)`) is gone.
+- **One inventory.** `components.yaml` is the list of what an author can write. The
+  design guide's Reference chapter is written from it (`bun run reference`; a test
+  fails while the two differ). `docs/macros.md` and
+  `docs/components-and-palette-reference.md` are gone.
+- **One CSS page.** `docs/constitution.md`, `docs/css-architecture.md` and
+  `docs/css-components.md` are merged into the short [docs/css.md](docs/css.md).
+  The palette check no longer reads the constitution's copy of the CMYK figures;
+  the token comments and the palette chapter keep theirs.
+- **Wrappers are tokens.** The alert, paste-up row and spacer, ladder rung, card
+  heading, pull and body, and the learning path's shell and subtitle are built as
+  markdown-it tokens, not HTML strings. Output is the same except one line break
+  after a `> [!TYPE]` alert's opening `<div>`, as `@callout` already had.
+
 ### Fixed
 
 - **Page continuations track the current skill and learning path.** Opening a
@@ -38,6 +58,26 @@ Staged on `release/1.10.6`; not yet published.
   `scripts/` (`python3 scripts/draw-walls.py stone-rubble circuit moss techlab
   bazaar`), but `scripts/wall-tiles.py` writes CSS only for the shipped ones.
   A book that names a retired wall falls back to the brick; move it to 2, 4 or 6.
+- **The design guide snapshot** (`test/__snapshots__/`, 444 KB) and
+  `npm run test:update-snapshot`. Each chapter is now checked to close every
+  element it opens; what each component writes is asserted in `test/plugin.test.js`.
+- **A committed Python cache file** (`scripts/__pycache__/`), now ignored.
+- **Retired entries in `components.yaml`.** The catalog lists only what an author can
+  write; the 41 tombstones, and the `replaced_by` field, are gone. None of these
+  spellings has worked since the release that retired it. What to write instead:
+  - `@tabbed`, `@section .dc-tabbed`, `@class-entry`: `@section panel`.
+    `@column-panel`: `@section panel` with the body in `@columns 2`.
+  - `@section .dc-plain`: `@section`. `@section aside`, `@sidebar inset`: `@callout`.
+  - `@sidebar`: `@callout note .dc-sidebar`. `@sidebar-box`, `@glossary`: `@definition`.
+  - `@block codex`: `@section reference`, or `@block panel` inside a section.
+  - `.dc-allow-split`: nothing; sections and skill cards split by default
+    (`.dc-avoid-split` keeps one whole).
+  - `@chapter-opener`, and `@chapter C.01` then `@page intro`: `@page chapter-start`.
+  - `@row`, `@row-wide`, `@row-narrow`: a width on each sheet (`.dc-half` twice, or
+    `.dc-narrow` with `.dc-wide`).
+  - `@augment`, `@treasure`, `@vehicle`, `@drug`: `@gear augment` (and so on).
+    `@callout gear`, `> [!GEAR]`: `@field specs`.
+  - `@options-table`: a pipe table. `@tape`: `<div class="dc-tape">Label</div>`.
 
 ## [1.10.5] - 2026-11-24
 

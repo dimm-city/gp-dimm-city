@@ -69,7 +69,7 @@ would import (it imports nothing, keep it that way), and it does not watch
 3. Watch the gallery specimen update.
 
 Rules worth knowing before you write CSS (the long form is
-[css-architecture.md](./css-architecture.md)):
+[css.md](./css.md)):
 
 - Every class and custom property is `dc-` prefixed. `gp-` belongs to
   Gutterpress core; the stylesheets may *read* a short allow-list of core hooks
@@ -113,7 +113,6 @@ the habit that keeps a page readable.
 
 ```sh
 bun test                      # ~90 tests, under 2 s
-npm run test:update-snapshot  # when you MEANT to change rendered output
 npm run build                 # lint + validate + .build/design-guide.pdf
 npm run build:html            # the guide as a static site
 ```
@@ -121,9 +120,9 @@ npm run build:html            # the guide as a static site
 `bun test` covers four things: the plugin's behaviour, the package npm would
 publish, the conventions above, and the design guide itself. The guide test
 renders every chapter through Gutterpress with your plugin, fails on any
-layout warning or unrendered marker, and compares each chapter's HTML with
-`test/__snapshots__/`. A change to what the plugin emits fails here until you
-refresh the snapshot and review that diff alongside your code.
+layout warning or unrendered marker, and checks that each chapter closes every
+element it opens. What a component writes is asserted in `test/plugin.test.js`:
+a change to the plugin's output gets a test there.
 
 `npm run build` is what CI does on every PR, and the PDF it uploads as the
 `design-guide-pdf` artifact is the whole-book view of your change.

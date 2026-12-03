@@ -49,8 +49,8 @@ validation guide shows how to turn a kind of finding off in `checks:`
 ## What you get
 
 Pick by what you are writing. Every row is a marker (or a word on one) that the
-package renders and prints; `docs/macros.md` is the full inventory and
-`components.yaml` the catalog.
+package renders and prints; `components.yaml` is the full inventory (the
+design guide's Reference chapter lists it).
 
 | I am writing… | Use |
 |---|---|
@@ -105,8 +105,7 @@ Also in the box:
   `@card`, `@procedure`, `@lede`, `@toc`, GFM alerts
   (`> [!NOTE]`, `[!WARNING]`, `[!DM]`, `[!VIBE]`, `[!ORIGIN]`, `[!VISIT]`,
   `[!FLAVOR]`, `[!PULLQUOTE]`), and the automatic `ROLL THE DIE!`
-  chip. `docs/components-and-palette-reference.md` maps each to the classes it
-  emits.
+  chip. `components.yaml` maps each to the classes it emits.
 - **Seventeen stylesheets** under `styles/`, listed in `package.json` in
   cascade order: fonts and the layer statement, the palette and identity
   tokens, the element baseline, nine component sheets, page templates,
@@ -126,8 +125,8 @@ Also in the box:
 
 ## Quick start
 
-Requires Gutterpress **0.11.22** or later, the first that prints the book at
-its manifest's page size (this look no longer sets one). Since 0.11.0 it
+Requires Gutterpress **0.11.26** or later, the first that installs a plugin
+over 50 MB from npm (this package ships its wall art at 300 DPI). Since 0.11.0 it
 wraps every extension's CSS in its own cascade layer, so a book no longer
 needs a starter look removed before this package can win the cascade.
 
@@ -310,8 +309,8 @@ bun install
 npm run dev                  # live preview of the design guide, opens the browser
 npm run build                # lint + validate + render .build/design-guide.pdf (needs Chrome 148+)
 npm run build:html           # the guide as a static site, .build/design-guide-site/
-bun test                     # plugin behaviour, design-guide render + snapshot, package, conventions
-npm run test:update-snapshot # only when the plugin's output is meant to change
+bun test                     # plugin behaviour, design-guide render, package, conventions
+bun run reference            # after changing components.yaml: rewrite the Reference chapter
 npm run pack:check           # what npm would publish
 ```
 
@@ -328,10 +327,8 @@ The tests (`bun test`) are the CI gate:
 
 - `test/design-guide.test.js` — every chapter renders through Gutterpress's
   pipeline with no layout warning and no marker left unrendered; every macro
-  and alert type the plugin handles appears in the guide; each chapter's HTML
-  matches `test/__snapshots__/`. A change to the plugin's output fails here
-  until you run `npm run test:update-snapshot` and review the snapshot diff
-  with the code.
+  and alert type the plugin handles appears in the guide; each chapter closes
+  every element it opens.
 - `test/plugin.test.js` — the loader contract and the behavioural edge cases.
 - `test/package.test.js` — the tarball `npm publish` would ship: every
   declared path, every `url()` asset, one licence per font directory, the

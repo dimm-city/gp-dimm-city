@@ -2,7 +2,7 @@
    COMPONENTS/*.CSS — the DC component library
    =============================================================================
    The sheets in components/ are the component library; what each owns and must
-   not contain is in docs/css-architecture.md. A component's look is fixed here,
+   not contain is in docs/css.md. A component's look is fixed here,
    never split across files: a bare .dc-* rule a book has to override with
    different values is wrong in this package. Specialty parent-scoped overrides
    (`.dc-specialty.<name> .dc-skill-card { … }`) live beside the component they

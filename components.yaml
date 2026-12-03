@@ -14,15 +14,13 @@
 #   name (kebab, unique) · status · origin (plugin | author | core — who puts
 #   the class in the DOM) · markers (the author spellings this entry covers,
 #   each exactly as written: "@npc-stat", "@section npc", "@page intro",
-#   "@chapter rules"; a retired entry lists the spellings that no longer
-#   work) · snippet (the file or files in snippets/ that insert it, by name
+#   "@chapter rules") · snippet (the file or files in snippets/ that insert it, by name
 #   without .md) · modifier (the class, or list of classes, an author writes
 #   in `{…}` or after a marker to change a box without being a component:
 #   dc-avoid-split, dc-snug, dc-chevron, dc-h3…dc-h6; the app offers each as
 #   a completion) · description (one line, what an author gets from the
 #   class or word; every author-facing entry and every modifier has one) ·
-#   replaced_by (retired entries: what to
-#   write now) · recipe · emits (DOM strings, one or a list) · css
+#   recipe · emits (DOM strings, one or a list) · css
 #   (package-relative paths; required for live/unused, and at least one must
 #   style one of the entry's classes) · tokens (must be declared under
 #   styles/) · breaks (documentation; omitted where the component has no
@@ -36,7 +34,6 @@
 #     live           at least one class styled; used at least once in a book;
 #                    plugin-origin entries must actually be emitted/parsed
 #     unused         styled or emitted, but used by no book
-#     retired        no class styled, none emitted, none used
 #     unimplemented  no class styled, none emitted — documented or authored,
 #                    never built.
 #
@@ -50,13 +47,12 @@
 #       entry, or a declared marker or word has an entry with no snippet;
 #     - a live entry lists a `markers` spelling plugin.js does not declare, or
 #       emits no class any stylesheet styles;
-#     - a retired entry lists a spelling that plugin.js still declares, or
-#       emits a `dc-` class a stylesheet still styles;
-#     - tabbed, plain, section-allow-split, column-panel, chapter-opener or
-#       sidebar-inset is missing, or is not retired with `replaced_by`.
+#
+#   A component that is removed leaves the catalog; the CHANGELOG says what
+#   to write instead.
 #
 # Order: plugin macros, plugin-emitted internals, author classes, unused,
-# retired, unimplemented.
+# unimplemented.
 
 components:
   # ── Plugin macros and alerts ───────────────────────────────────────────
@@ -212,7 +208,7 @@ components:
     recipe: "@block panel | slate | shard"
     emits: div.dc-block.dc-panel|.dc-slate|.dc-shard
     css: styles/components/enclosures.css
-    notes: "Three clip-path/surface treatments (the fourth, codex, is retired: see block-codex) on .dc-block: panel is a HUD-blue band with hex corners; slate an ink body under a blood band with a crimson rule and a stamped Binding tag (not magenta, not cyan); shard white paper with a torn foot and a taupe label strip, no accent hue. The variant word maps to the class in the plugin's `markers` table; `@block .dc-panel` passes the class straight through."
+    notes: "Three clip-path/surface treatments on .dc-block: panel is a HUD-blue band with hex corners; slate an ink body under a blood band with a crimson rule and a stamped Binding tag (not magenta, not cyan); shard white paper with a torn foot and a taupe label strip, no accent hue. The variant word maps to the class in the plugin's `markers` table; `@block .dc-panel` passes the class straight through."
 
   - name: roll-table
     status: live
@@ -375,7 +371,7 @@ components:
       - "**Wirephreak Gear:**"
       - "**Cybersurgeon Instrument(s):**"
       - "**TECHNOENHANCEMENT:**"
-    notes: "A labelled field: a rail, a surface and a label chip (one slanted-edge chip for all six), then the text beside it. Effects are a solid teal frame with a + on the chip (the benefit); side effects a dashed blood frame with a – on the chip (the cost); both on white. The variant is a bare word and its default label is the variant's name; `label=\"…\"` replaces it, as with @callout. Inside an entry card (@gear, of any kind), @npc-stat (or @section npc) and @skill, a paragraph that opens with one of these bold labels (colon inside the bold, any case) is rewritten to exactly the markup the marker writes, keeping the author's own words as the label, so books need no change. `specs` is the one SPECS box (dark, with a yellow rail); the retired `@callout gear` and `[!GEAR]` made the same box. The labels are the FIELD_LABELS table in plugin.js: SPECS, Traits, Equipment, Effects, Side Effects, Requires, and the profession labels Wirephreak Gear, Cybersurgeon Instrument / Instruments / Instrument(s) and TECHNOENHANCEMENT (all means requires). Elsewhere the paragraph stays a paragraph. A new label is one line in that table; a new field type is a variant name there plus one token-setting rule in entries.css."
+    notes: "A labelled field: a rail, a surface and a label chip (one slanted-edge chip for all six), then the text beside it. Effects are a solid teal frame with a + on the chip (the benefit); side effects a dashed blood frame with a – on the chip (the cost); both on white. The variant is a bare word and its default label is the variant's name; `label=\"…\"` replaces it, as with @callout. Inside an entry card (@gear, of any kind), @npc-stat (or @section npc) and @skill, a paragraph that opens with one of these bold labels (colon inside the bold, any case) is rewritten to exactly the markup the marker writes, keeping the author's own words as the label, so books need no change. `specs` is the one SPECS box (dark, with a yellow rail). The labels are the FIELD_LABELS table in plugin.js: SPECS, Traits, Equipment, Effects, Side Effects, Requires, and the profession labels Wirephreak Gear, Cybersurgeon Instrument / Instruments / Instrument(s) and TECHNOENHANCEMENT (all means requires). Elsewhere the paragraph stays a paragraph. A new label is one line in that table; a new field type is a variant name there plus one token-setting rule in entries.css."
 
   - name: lede
     status: live
@@ -1055,14 +1051,6 @@ components:
     tokens: [--gp-column-rule]
     notes: "A setter of core's --gp-column-rule hook to a 1pt hairline, on the run it is written on. Without it a run has no rule between its columns."
 
-  - name: paste-up
-    status: retired
-    origin: author
-    replaced_by: "nothing: a panel, reference, lore, dm or catalog section is a pasted sheet with no class"
-    recipe: "@chapter rules .dc-paste-up  /  @section reference .dc-paste-up"
-    emits: .dc-paste-up
-    notes: "Retired in 1.10.3: the paste-up sheet is how those sections look, not a register a chapter opts into (paste-up.css). Delete `.dc-paste-up` from the marker lines. A creature (`npc`), the Citizen File walkthrough, the `choose` sections and a fiction excerpt keep their own look."
-
   - name: paste-up-width
     status: live
     origin: author
@@ -1075,15 +1063,6 @@ components:
     tokens: [--dc-pu-row-cols, --dc-pu-pair-gap]
     breaks: "a row is kept whole (break-inside: avoid)"
     notes: "Two paste-up sheets side by side, each ending at its own last line, closing stickers at the foot. A sheet says its own width on its section line; when it is followed straight away by a sheet whose width completes the row (half and half, narrow and wide, wide and narrow), the plugin wraps the two in `div.dc-pu-row`, a grid whose columns are read off the first sheet (--dc-pu-row-cols). There is no row marker. A sheet with a width and no partner prints at the full width."
-
-  - name: row
-    status: retired
-    origin: plugin
-    markers: ["@row", "@row-wide", "@row-narrow"]
-    replaced_by: "a width on each sheet: .dc-half twice, .dc-narrow then .dc-wide, or .dc-wide then .dc-narrow"
-    recipe: "@row | @row-wide | @row-narrow … @end-row"
-    emits: "nothing: the markers are no longer declared"
-    notes: "Retired in 1.10.3 (it shipped in 1.10.3-alpha.1 and alpha.2). A row was a wrapper marker around two sheets; now each sheet says its width and the plugin pairs them. Delete the @row and @end-row lines and write the widths on the two @section lines."
 
   - name: paste-up-continuation
     status: live
@@ -1106,7 +1085,7 @@ components:
     recipe: "## Title {.dc-pu-bill}  /  ## Title {.dc-pu-bill .dc-pu-bill-mid}  (the first heading of a paste-up sheet)"
     emits: h2.dc-pu-bill
     css: styles/components/paste-up.css
-    notes: "One bill per section that opens a spread or a sub-system (constitution §IV): the full width of the sheet, a yellow foot rule, a hard shadow. The two display steps outside the type scale besides §VI's. A bill that would wrap is set up to 15% smaller (--fs-fit) when that keeps it on one line, else it wraps at its size (dc-core.css, .dc-fit; the same on a Dream Master's booth)."
+    notes: "One bill per section that opens a spread or a sub-system (paste-up wall, design guide chapter 6): the full width of the sheet, a yellow foot rule, a hard shadow. The two display steps outside the type scale besides the pull quote's mark and the guide's Part title. A bill that would wrap is set up to 15% smaller (--fs-fit) when that keeps it on one line, else it wraps at its size (dc-core.css, .dc-fit; the same on a Dream Master's booth)."
 
   - name: paste-up-tag
     status: live
@@ -1126,7 +1105,7 @@ components:
     recipe: "![Caption](x.png){.dc-pu-plate}  /  {.dc-pu-plate .gp-size-30} (core's size classes set its width)"
     emits: img.dc-pu-plate
     css: styles/components/images.css
-    notes: "For a self-contained picture between sheets where a page would leave about a quarter or more bare (constitution §IV): opaque, never translucent, one per page. 40% of the column unless core's `.gp-size-NN` is on the image."
+    notes: "For a self-contained picture between sheets where a page would leave about a quarter or more bare: opaque, never translucent, one per page. 40% of the column unless core's `.gp-size-NN` is on the image."
 
   - name: paste-up-cutout
     status: live
@@ -1136,7 +1115,7 @@ components:
     recipe: "![Caption](x.png){.dc-pu-cutout}"
     emits: img.dc-pu-cutout
     css: styles/components/images.css
-    notes: "Transparent art set as an object pinned to the wall, 55% wide and tilted 5deg. Give it a hard shadow or a die-cut outline in the art (constitution §IV: never a bare cut-out with no shadow)."
+    notes: "Transparent art set as an object pinned to the wall, 55% wide and tilted 5deg. Give it a hard shadow or a die-cut outline in the art (never a bare cut-out with no shadow)."
 
   - name: heading-look
     status: live
@@ -1188,7 +1167,7 @@ components:
     css: [styles/components/section.css, styles/dc-component-defaults.css]
     tokens: [--dc-section-bg, --dc-section-accent, --dc-section-surface, --dc-section-shadow, --dc-section-clip, --dc-section-cut-tl, --dc-section-cut-br, --dc-section-cut-bl, --dc-section-rail, --dc-section-gap, --dc-section-edge, --dc-section-break-inside, --dc-section-measure, --dc-section-pad-top, --dc-section-pad-right, --dc-section-pad-bottom, --dc-section-pad-left, --dc-section-bar-mix, --dc-section-bar-tone, --dc-section-bar-fg, --dc-section-bar-rule, --dc-section-bar-rule-sub, --dc-section-flag, --dc-section-shadow-y, --dc-section-ink-mix, --dc-section-ink-tone, --dc-section-top]
     breaks: "a sheet is kept whole (--dc-section-break-inside: avoid); split a section that must run on in markup, the second part `.dc-pu-cont`"
-    notes: "A sheet pasted flat on the wall (paste-up.css; constitution §IV): a band of wall above and below white paper with the accent rail and one hard shadow, the first ## or ### a tag tilted -1deg over the paper's top edge (its fill, text and under-rule are the --dc-section-bar-* tokens, which each kind sets), and a closing bold line a yellow sticker across its foot. The kinds reference, lore, dm and catalog are the same sheet with their own bar and accent. A creature (npc), the walkthrough and the choose sections are panels that keep their own card look."
+    notes: "A sheet pasted flat on the wall (paste-up.css): a band of wall above and below white paper with the accent rail and one hard shadow, the first ## or ### a tag tilted -1deg over the paper's top edge (its fill, text and under-rule are the --dc-section-bar-* tokens, which each kind sets), and a closing bold line a yellow sticker across its foot. The kinds reference, lore, dm and catalog are the same sheet with their own bar and accent. A creature (npc), the walkthrough and the choose sections are panels that keep their own card look."
 
 
   - name: street-line
@@ -1259,7 +1238,7 @@ components:
     tokens: [--dc-section-bg, --dc-section-accent, --dc-section-drop, --dc-section-gap, --dc-section-grow, --dc-section-pad-top, --dc-section-pad-right, --dc-section-pad-bottom, --dc-section-pad-left]
     notes: "The rail on a plain host: no corner, no pseudo layers, no title bar. The intro and credits pages set its accent and drop shadow from their own rules (--dc-section-accent, --dc-section-drop). The credits colophon is a flat section."
 
-  # ── Retired: no CSS, no emission, no use (tombstones only) ────────────
+  # ── Section kinds, factions and other plugin components ───────────────
   - name: section-reference
     status: live
     origin: plugin
@@ -1361,312 +1340,11 @@ components:
     breaks: "break-inside: avoid"
     notes: "A placement, not a look: float right at --sidebar-width with text wrapping on its left; the callout or the human-callout inside carries the box. It replaces the @sidebar marker, which drew its own box."
 
-  - name: distance-tags
-    status: retired
-    origin: plugin
-    recipe: "| Distance | AP | table inside a skill card"
-    emits: div.dc-sub-header + div.dc-distance-tags > span.dc-dist-tag > span.dc-dist-ap + span.dc-dist-name
-    notes: "Removed 2026-10-09 (plugin.js buildDistanceTags, data.css, --dc-dist-* tokens): no book had an AP-by-distance table. A Distance table inside a skill now renders as a plain table."
-
-  - name: tabbed
-    status: retired
-    origin: plugin
-    markers: ["@tabbed"]
-    replaced_by: "@section panel"
-    recipe: "@tabbed … @end-tabbed  (or @section .dc-tabbed)"
-    emits: div.section.dc-tabbed
-    notes: "Removed 2026-10-12 (plugin.js marker, section.css, --dc-section-tab-* tokens, snippet): no book used it. Write @section panel; its first heading prints as the bar."
-
-  - name: plain
-    status: retired
-    origin: author
-    replaced_by: "@section"
-    recipe: "@section .dc-plain"
-    emits: div.section.dc-plain
-    notes: "Removed with the section variants: a bare @section is already plain, so there is no chrome to opt out of. Write @section."
-
-  - name: allow-split
-    status: retired
-    origin: author
-    modifier: dc-allow-split
-    replaced_by: "nothing: skill cards split by default; write .dc-avoid-split to keep one whole"
-    recipe: "@skill {.dc-allow-split}"
-    notes: "Removed 1.6.0. It opted a skill card out of data-break-inside=avoid; every card now splits unless it carries .dc-avoid-split. The class is no longer read or styled."
-
-  - name: section-allow-split
-    status: retired
-    origin: author
-    replaced_by: "nothing (sections split by default); @section panel .dc-avoid-split to keep one whole"
-    recipe: "@section .dc-allow-split"
-    emits: div.section.dc-allow-split
-    notes: "Removed with the section variants, and with --dc-section-break-inside and the column-run rule that set it: sections split by default. Add .dc-avoid-split where a section must stay whole. @skill {.dc-allow-split} is unchanged (see allow-split)."
-
-  - name: chapter-opener
-    status: retired
-    origin: core
-    replaced_by: "@page chapter-start"
-    recipe: "@chapter C.01 / @page intro / @section / # Title  (the labelled chapter-opener composite)"
-    emits: div.page[data-page=intro][data-chapter-label] > div.chapter-opener + div.section > h1
-    notes: "Styling removed 2026-10-12 (page-templates.css, section.css, --dc-chapter-opener-* tokens): both books open chapters with @page chapter-start. Core still emits data-chapter-label and .chapter-opener for a labelled @chapter; nothing here styles them."
-
-  - name: sidebar-inset
-    status: retired
-    origin: plugin
-    markers: ["@sidebar inset"]
-    replaced_by: "@sidebar-box (a short aside in the text flow)"
-    recipe: "@sidebar inset … @end-sidebar  /  @page .page-sidebar"
-    emits: div.dc-sidebar.inset
-    notes: "Removed 2026-10-12 (components/images.css, page-templates.css, the --dc-sidebar-inset-* tokens): the full-height rail pinned to a page edge and its page template. No book used either. `@sidebar` itself (the floated box) stays."
-
-  - name: column-panel
-    status: retired
-    origin: plugin
-    markers: ["@column-panel"]
-    replaced_by: "@section panel with the body in @columns 2"
-    recipe: "@column-panel .gp-columns-2 … @end-column-panel"
-    emits: div.section.dc-column-panel
-    notes: "Removed in 1.4.0: columns have one spelling, core's `@columns N`. The heading and intro stay above the run, full width. Before: `@column-panel`; after: `@section panel` / `## Heading` / `@columns 2` … `@end-columns` / `@end-section`."
-
-  - name: printer-page
-    status: retired
-    origin: author
-    recipe: "@page .dc-printer-page  (the last marker of a book's last chapter)"
-    emits: div.page.dc-printer-page
-    notes: "Removed in 1.1.2 with its @page printer-blank: gutterpress 0.11.15's dtrpg preset pads to the 4-page signature and reserves the blank last page itself (print.reserveLastPage)."
-
-  - name: suppress-footer
-    status: retired
-    origin: author
-    recipe: "@page .dc-suppress-footer"
-    emits: div.page.dc-suppress-footer
-    notes: "Removed 2026-10-08 with its `@page clean` (page-rules.css, and the design guide's mirror): no book used it."
-
-  - name: cover-page
-    status: retired
-    origin: author
-    recipe: "raw <div class=\"dc-cover-page dc-cover-layout\"> composite"
-    emits:
-      - div.dc-cover-page.dc-cover-layout > div.dc-cover-bg + div.dc-cover-num + h1.dc-cover-bigword + p.dc-cover-strap
-      - div.dc-cover-body + div.dc-cover-meta-row
-    notes: "Removed 2026-10-08 (data.css): no book used it, and its translucent gradients were the PDF/X transparency test's only exemption."
-
-  - name: toc-rows
-    status: retired
-    origin: author
-    recipe: "raw <div class=\"dc-toc-row\"> > .dc-toc-no + .dc-toc-title + .dc-toc-page inside .dc-toc"
-    emits: div.dc-toc-row > span.dc-toc-no + span.dc-toc-title + span.dc-toc-page
-    notes: "Removed 2026-10-08 (data.css): both books' contents pages use a plain list inside .dc-toc."
-
-  - name: portrait
-    status: retired
-    origin: author
-    recipe: "raw <div class=\"dc-portrait\"><img></div>"
-    emits: div.dc-portrait > img
-    notes: "Removed 2026-10-08 (chrome.css) with its --dc-portrait-* tokens: never used."
-
-  - name: dashed-rule
-    status: retired
-    origin: author
-    recipe: "raw <hr class=\"dc-dashed-rule\">"
-    emits: hr.dc-dashed-rule
-    notes: "Removed 2026-10-08: plain `hr` keeps the dashed rule (chrome.css)."
-
-  - name: margin-sm
-    status: retired
-    origin: author
-    recipe: ".dc-margin-sm modifier (e.g. on .dc-tape)"
-    emits: .dc-margin-sm
-    notes: "Removed 2026-10-08 (chrome.css): never used."
-
-  - name: sidebar
-    status: retired
-    origin: plugin
-    markers: ["@sidebar"]
-    replaced_by: "@callout note .dc-sidebar  (the float is now a class on a callout)"
-    recipe: "@sidebar … @end-sidebar"
-    notes: "Retired 1.6.0: 0 uses in the Field Guide and SysOps. The marker drew its own box; the float survives as the `.dc-sidebar` placement (see sidebar-float)."
-
-  - name: sidebar-box
-    status: retired
-    origin: plugin
-    markers: ["@sidebar-box"]
-    replaced_by: "@definition  (a `####` heading, `---` and body read as the same box)"
-    recipe: "@sidebar-box … @end-sidebar-box"
-    notes: "Retired 1.6.0 with --dc-sidebar-box-surface, -border, -accent and -rail: one use in the Field Guide. A definition block takes the same heading, divider and body."
-
-  - name: glossary
-    status: retired
-    origin: plugin
-    markers: ["@glossary"]
-    replaced_by: "@definition  (a run of `#### Term` entries, or `**Term** — gloss` paragraphs, reads as a glossary)"
-    recipe: "@glossary … @end-glossary"
-    notes: "Retired 1.6.0 with .dc-terms: one use in SysOps."
-
-  - name: section-aside
-    status: retired
-    origin: plugin
-    markers: ["@section aside"]
-    replaced_by: "@callout  (a short note set off from the text)"
-    recipe: "@section aside … @end-section"
-    notes: "Retired 1.6.0: 0 uses in the Field Guide and SysOps. It was the @sidebar-box look on a section; a callout is the boxed note."
-
-  - name: block-codex
-    status: retired
-    origin: plugin
-    replaced_by: "@section reference for a look-up panel; @block panel for a small box inside a section (a section cannot nest)"
-    recipe: "@block codex  /  @block .dc-codex"
-    notes: "Retired 1.6.0: the pale-cyan octagon register of @block (a look-up box). One use in SysOps, inside a section, where `@block panel` is the drop-in; a look-up of its own is `@section reference`."
-
-  - name: path-subtitle
-    status: retired
-    origin: author
-    recipe: "raw <div class=\"dc-path-subtitle\">"
-    emits: div.dc-path-subtitle
-    notes: "Removed 2026-10-08 (chrome.css): @learning-path emits .dc-intro for its subtitle."
-
-  - name: outcome-table
-    status: retired
-    origin: author
-    recipe: "(none — no macro or markdown path emits it)"
-    emits: .dc-outcome-table
-    notes: "Removed 2026-10-08 (cards.css): nothing emitted it; the plugin emits .dc-outcomes."
-
-  - name: roll-badges
-    status: retired
-    origin: author
-    recipe: "(none — no current authoring path)"
-    emits: [span.dc-roll-lucid, span.dc-roll-surreal]
-    notes: "Removed 2026-10-08 (data.css) with --dc-roll-lucid-color/--dc-roll-surreal-color: no authoring path."
-
-  - name: sidebar-box-divider
-    status: retired
-    origin: author
-    recipe: "raw <hr class=\"dc-sidebar-box-divider\"> inside a sidebar-box"
-    emits: hr.dc-sidebar-box-divider
-    notes: "Removed 2026-10-08: a plain `hr` inside a sidebar box is the divider (data.css)."
-
-  - name: glossary-item
-    status: retired
-    origin: author
-    recipe: "raw <div class=\"dc-item\"> inside .dc-terms"
-    emits: div.dc-item
-    notes: "Removed 2026-10-08 (images.css, with --card-border-color): never used; see glossary-item-authored for the open naming question."
-
-  - name: callout-generic
-    status: retired
-    origin: author
-    recipe: "(none — no macro or markdown path emits it)"
-    emits: .dc-callout
-    notes: "Removed 2026-10-08 (dc-native.css): nothing emits .dc-callout; the alert family is .dc-alert."
-
-  - name: rules-definition
-    status: retired
-    origin: author
-    recipe: "@section .dc-rules-definition"
-    emits: div.section.dc-rules-definition
-    notes: "Deleted 2026-09-02 (section.css, cards.css tombstones): 0 uses, 0 emissions."
-
-  - name: stamp
-    status: retired
-    origin: author
-    recipe: "raw .dc-stamp / .dc-classified"
-    emits: [.dc-stamp, .dc-classified]
-    notes: "Removed 2026-05-24 (chrome.css tombstone). Revive as @section .dc-stamp, not raw HTML."
-
-  - name: chapter-opener-no
-    status: retired
-    origin: plugin
-    markers: ["@chapter-opener"]
-    replaced_by: "@page chapter-start"
-    recipe: "@chapter-opener"
-    emits: .dc-chapter-opener-no
-    notes: "The @chapter-opener macro and its badge class were retired when the composite became markup-driven (chrome.css tombstone)."
-
-  - name: art-placement
-    status: retired
-    origin: author
-    recipe: "@page .dc-art-top / .dc-art-bottom"
-    emits: [.dc-art-top, .dc-art-bottom]
-    notes: "Deleted 2026-09-02 (page-templates.css, images.css tombstones)."
-
-  - name: class-entry
-    status: retired
-    origin: plugin
-    markers: ["@class-entry"]
-    replaced_by: "@section panel with plain child elements"
-    recipe: "@class-entry … @end-class-entry"
-    emits: div.section.dc-class-entry > .dc-content-col + .dc-tag-row
-    notes: "Retired 2026-05-24 (images.css tombstone); the marker is no longer recognised and passes through as text."
-
-  - name: gear-entry
-    status: retired
-    origin: author
-    recipe: "raw .dc-gear-entry markup / @section .dc-gear-list"
-    emits: [.dc-gear-entry, div.section.dc-gear-list]
-    notes: "Removed 2026-08-21 (data.css GEAR ENTRY tombstone); neither could ever match what @gear emits."
-
-  - name: gear-callout
-    status: retired
-    origin: plugin
-    markers: ["@callout gear"]
-    replaced_by: "@field specs"
-    recipe: "@callout gear label=\"SPECS\" … @end-callout"
-    emits: .dc-gear-callout
-    notes: "Retired 1.6.2. It made the same dark SPECS box as @field specs, so @field specs owns it. A `**SPECS:**` paragraph in an entry is that field. Any other `@callout gear label=\"…\"`: a one-paragraph box becomes `@field specs label=\"…\"`, a longer note becomes `@callout note` (or `warning`)."
-
-  - name: alert-gear
-    status: retired
-    origin: plugin
-    markers: ["> [!GEAR]"]
-    replaced_by: "@field specs"
-    recipe: "> [!GEAR]"
-    emits: .dc-gear-callout
-    notes: "Retired 1.6.2 with @callout gear, which it shared a look with; it is no longer recognised and passes through as a plain blockquote."
-
-  - name: augment-marker
-    status: retired
-    origin: plugin
-    markers: ["@augment"]
-    replaced_by: "@gear augment"
-    recipe: "@augment … @end-augment"
-    notes: "Retired 1.6.2: @gear is the one item marker and the kind is a word on it. The marker is no longer recognised and passes through as text."
-
-  - name: treasure-marker
-    status: retired
-    origin: plugin
-    markers: ["@treasure"]
-    replaced_by: "@gear treasure"
-    recipe: "@treasure … @end-treasure"
-    notes: "Retired 1.6.2; see augment-marker."
-
-  - name: vehicle-marker
-    status: retired
-    origin: plugin
-    markers: ["@vehicle"]
-    replaced_by: "@gear vehicle"
-    recipe: "@vehicle … @end-vehicle"
-    notes: "Retired 1.6.2; see augment-marker."
-
-  - name: drug-marker
-    status: retired
-    origin: plugin
-    markers: ["@drug"]
-    replaced_by: "@gear drug"
-    recipe: "@drug … @end-drug"
-    notes: "Retired 1.6.2; see augment-marker."
-
-  - name: glossary-item-authored
-    status: retired
-    origin: author
-    recipe: "raw <div class=\"dc-terms-item\"> inside .dc-terms"
-    emits: div.dc-terms-item
-    notes: "Never styled, and no doc or gallery page writes it any more (2026-10-08): a glossary item is a plain paragraph inside @glossary."
-
   # ── Unimplemented: documented or authored, never built ────────────────
   - name: skill-card-continuation-marker
     status: unimplemented
     origin: plugin
-    recipe: "(described in docs/components-and-palette-reference.md as automatic ▸ / ◂ markers on split skill cards)"
+    recipe: "(automatic ▸ / ◂ markers on split skill cards)"
     emits: [.dc-card-cont-marker, .dc-card-fwd-marker]
     notes: "Nothing ever emitted these; they needed a runtime script hook gutterpress does not have (cards.css comment, removed 2026-07-25). The docs describing them are stale."
 

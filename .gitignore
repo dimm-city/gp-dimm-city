@@ -7,3 +7,4 @@ node_modules/
 .*-reload-*.js
 # gutterpress build output (npm run build / build:html)
 .build/
+__pycache__/

@@ -68,8 +68,8 @@
     "build": "gutterpress build design-guide --format pdf --out .build/design-guide.pdf",
     "build:html": "gutterpress build design-guide --format html --out .build/design-guide-site",
     "test": "bun test",
-    "test:update-snapshot": "bun test --update-snapshots",
     "book-diff": "bun scripts/book-diff.mjs",
+    "reference": "bun scripts/reference.mjs",
     "pack:check": "npm pack --dry-run"
   },
   "devDependencies": {
@@ -77,7 +77,7 @@
     "markdown-it": "^14.1.0"
   },
   "engines": {
-    "gutterpress": ">=0.11.22"
+    "gutterpress": ">=0.11.26"
   },
   "peerDependencies": {
     "markdown-it": ">=14"

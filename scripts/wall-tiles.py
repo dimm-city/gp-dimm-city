@@ -65,7 +65,7 @@ WALL_STREET = {1: "flags", 2: "asphalt", 3: "setts", 4: "flags", 5: "setts", 6: 
 # left page shows the first half and a right page the second, and a mark
 # carries on across the spine.)
 ALIGNED = {7, 8, 9, 10, 11, 12, 13, 14}
-SHEET_W = "var(--gp-page-width, 8.625in)"
+SHEET_W = "var(--gp-page-width)"
 ANCHOR = {   # tile offset from the text area's corner, per side; a full page has no margins
     "left": ("calc(-1 * var(--outer-margin))", "calc(-1 * var(--page-margin))"),
     "right": (f"calc(-1 * ({SHEET_W} + var(--binding-margin)))", "calc(-1 * var(--page-margin))"),
@@ -381,7 +381,7 @@ def ground_layer(deeper="", sheet=False, n=None):
     y = (f"calc(var(--gp-content-h, 100% - var(--bottom-margin) + {GROUND_IN}in{take}) "
          f"+ var(--bottom-margin) - {GROUND_IN}in{back})")
     if sheet:
-        y = f"calc(var(--gp-page-height, 11.25in) - {GROUND_IN}in)"
+        y = f"calc(var(--gp-page-height) - {GROUND_IN}in)"
     return f'url("../{ground_of(n) if n else GROUND}") 50% {y} / {GROUND_W / GROUND_DPI:g}in {GROUND_IN}in no-repeat'
 
 

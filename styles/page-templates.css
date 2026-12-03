@@ -97,7 +97,7 @@
    rather than the sheet's height: a non-zero margin on that page would
    push the plate past the page box with nothing to catch it. */
 :is(.dc-full-page, .gp-page-full-bleed) {
-  width: var(--gp-page-width, 8.625in);
+  width: var(--gp-page-width);
   height: var(--gp-content-h, 11.25in);
   background-color: var(--bg);
   break-before: page;
@@ -734,7 +734,7 @@ li > p {
 }
 
 /* ── CHAPTER OPENER TITLE ─────────────────────────────────────────────────
-   The chapter's `#` title is a bill pasted on the wall (constitution §IV):
+   The chapter's `#` title is a bill pasted on the wall:
    tilted, over whatever it overlaps. It pivots on its top edge: about its
    centre, its top-left corner swung 2px past the content box and the page
    clipped the banner there to a flat edge. A logo plate (chrome.css: a `#`

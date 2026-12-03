@@ -2,8 +2,8 @@
 // behavioural edge cases that earned a regression test (table pass-through,
 // ROLL THE DIE! boundaries, alert ordering, inline formatting,
 // outcome tables, @continue before core's layout transform, @card
-// footers). The whole-document regression check is design-guide.test.js,
-// which snapshots every chapter of the design guide.
+// footers). The whole-document check is design-guide.test.js, which renders
+// every chapter of the design guide.
 //
 // `gutterpress/render` is a devDependency used here to run the plugin inside
 // core's own markdown pipeline (core markers such as @section/@page/@chapter
@@ -173,7 +173,7 @@ describe("behaviour carried from the book repo", () => {
 
     expect(countRolls(html)).toBe(2);
     expect(html).toMatch(
-      /<div class="dc-alert dc-note"><span class="dc-alert-label">Note<\/span>[\s\S]*<strong><span class="dc-roll-the-die">ROLL THE DIE!<\/span><\/strong> and <code>ROLL THE DIE!<\/code>/,
+      /<div class="dc-alert dc-note">\n<span class="dc-alert-label">Note<\/span>[\s\S]*<strong><span class="dc-roll-the-die">ROLL THE DIE!<\/span><\/strong> and <code>ROLL THE DIE!<\/code>/,
     );
     expect(html).toMatch(/<blockquote>[\s\S]*<em>Ordinary<\/em> <span class="dc-roll-the-die">ROLL THE DIE!<\/span>[\s\S]*<\/blockquote>/);
   });
@@ -278,9 +278,9 @@ describe("titled alerts", () => {
 
   test("text after the marker, with a body under it, is the label", () => {
     expect(render("> [!NOTE] Escaping A Grapple\n> If you want to.")).toBe(
-      '<div class="dc-alert dc-note"><span class="dc-alert-label">Escaping A Grapple</span>\n<p>If you want to.</p>\n</div>\n');
+      '<div class="dc-alert dc-note">\n<span class="dc-alert-label">Escaping A Grapple</span>\n<p>If you want to.</p>\n</div>\n');
     expect(render("> [!VIBE] Neon *rain*\n> Wet streets.")).toBe(
-      '<div class="dc-alert dc-vibe-callout"><span class="dc-alert-label">Neon <em>rain</em></span>\n<p>Wet streets.</p>\n</div>\n');
+      '<div class="dc-alert dc-vibe-callout">\n<span class="dc-alert-label">Neon <em>rain</em></span>\n<p>Wet streets.</p>\n</div>\n');
   });
 
   test("a one-line first paragraph is body text whatever follows it", () => {
@@ -308,7 +308,7 @@ describe("titled alerts", () => {
 // the first paragraph of an alert reads like any other paragraph.
 describe("alert bodies keep the typographer", () => {
   const md = createMarkdown({ typographer: true });
-  const alert = (classes, label, body) => `<div class="${classes}"><span class="dc-alert-label">${label}</span>\n${body}</div>\n`;
+  const alert = (classes, label, body) => `<div class="${classes}">\n<span class="dc-alert-label">${label}</span>\n${body}</div>\n`;
   const NOTE = ["dc-alert dc-note", "Note"];
 
   test("the first paragraph gets dashes, an ellipsis, curly quotes and entities", () => {
@@ -1116,6 +1116,12 @@ describe("declared card, outcome and procedure", () => {
         expect(renderGp(doc(open, "", "x", "", "@end-card")).html, open).toContain('<div class="dc-card dc-flaws wide">');
       }
       expect(renderGp(doc("@card #pick data-tone=red", "", "x", "", "@end-card")).html).toContain('<div class="dc-card" id="pick" data-tone="red">');
+    });
+
+    test("a lightbox card's title that ends in a number lights the number", () => {
+      expect(renderGp(doc("@card lightbox", "", "#### BODY TAX: 12", "", "@end-card")).html).toContain('<div class="dc-card-heading">BODY TAX: <span class="dc-lit-value">12</span></div>');
+      expect(renderGp(doc("@card lightbox", "", "#### No number", "", "@end-card")).html).not.toContain("dc-lit-value");
+      expect(renderGp(doc("@card", "", "#### BODY TAX: 2", "", "@end-card")).html).not.toContain("dc-lit-value");
     });
 
     test("a card with only a heading has no body; one with no #### heading is all body", () => {
