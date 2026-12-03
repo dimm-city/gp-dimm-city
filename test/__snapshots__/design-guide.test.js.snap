@@ -2251,7 +2251,7 @@ Armor reduces damage from every hit.
 </table>
 </div></div>
 <h2 data-name="paste-up-wall"><span class="dc-fit" style="--dc-fit-adv: 9.12; --dc-fit-n: 13; --dc-fit-s: 1; --dc-fit-word-adv: 5.885; --dc-fit-word-n: 8">Paste-up wall</span></h2>
-<p>A <code>panel</code>, <code>reference</code>, <code>lore</code>, <code>dm</code> or <code>catalog</code> section (and the gear kinds) is a sheet pasted flat on the wall (constitution §IV), with nothing extra to write: a band of wall above and below the paper, the first heading a tag tilted over the paper’s top edge, a closing bold line a yellow sticker across its foot, one hard shadow. A creature (<code>npc</code>), the Citizen File walkthrough, the <code>choose</code> sections and a fiction excerpt keep their own look. A sheet never splits: a section that must run on is split in markup, the second part <code>@section … .dc-pu-cont</code>, a sheet with no tag (the plugin keeps its first <code>###</code> a sub-head).</p>
+<p>A <code>panel</code>, <code>reference</code>, <code>lore</code>, <code>dm</code> or <code>catalog</code> section (and the gear kinds) is a sheet pasted flat on the wall, with nothing extra to write: a band of wall above and below the paper, the first heading a tag tilted over the paper’s top edge, a closing bold line a yellow sticker across its foot, one hard shadow. A creature (<code>npc</code>), the Citizen File walkthrough, the <code>choose</code> sections and a fiction excerpt keep their own look. A sheet never splits: a section that must run on is split in markup, the second part <code>@section … .dc-pu-cont</code>, a sheet with no tag (the plugin keeps its first <code>###</code> a sub-head).</p>
 <p>Two sheets side by side are a row. Each sheet says its own width on its section line, <code>.dc-half</code>, <code>.dc-narrow</code> (38%) or <code>.dc-wide</code> (62%), and two sheets in a row whose widths complete it (half and half, narrow and wide, wide and narrow) sit side by side, each ending at its own last line. There is no row marker; a sheet with a width and no partner is reported and prints full width. <code>### Title {.dc-pu-tag}</code> pastes a sub-head on as a tag mid-sheet, <code>## Title {.dc-pu-bill}</code> makes a sheet’s title a bill, and <code>![Caption](x.png){.dc-pu-plate}</code> pastes a framed print on the wall (<code>.gp-size-30</code> and the like set its width; <code>{.dc-pu-cutout}</code> pins a cut-out instead).</p>
 <pre><code class="dg-split language-markdown" data-source-range="1191:1222">@section panel .dc-half
 
@@ -3774,526 +3774,675 @@ gutterpress ext update gp-dimm-city my-book # re-pin to the latest; the old copy
 `;
 
 exports[`rendered output 10-reference.md matches its snapshot 1`] = `
-"<div class="chapter reference dg-guide" id="ch-reference" data-ch="10" data-source-range="0:1"><div class="page dg-doc chapter-10" data-name="reference" data-source-range="2:3"><p class="dg-kicker">Chapter 10</p>
+"<!-- Written by scripts/reference.mjs from components.yaml. Edit the catalog, then run \`bun run reference\`. -->
+<div class="chapter reference dg-guide" id="ch-reference" data-ch="10" data-source-range="2:3"><div class="page dg-doc chapter-10" data-name="reference" data-source-range="4:5"><p class="dg-kicker">Chapter 10</p>
 <h1 data-name="reference"><span class="dc-fit" style="--dc-fit-adv: 7.077; --dc-fit-n: 9; --dc-fit-s: 0; --dc-fit-word-adv: 7.077; --dc-fit-word-n: 9">Reference</span></h1>
-<p class="dg-lede">Every marker on one page, the options they take, the classes you can add, and the token each component exposes. The chapters before this one show each in use.</p>
-<h2 data-name="structure-gutterpress-core"><span class="dc-fit" style="--dc-fit-adv: 19.524; --dc-fit-n: 28; --dc-fit-s: 2; --dc-fit-word-adv: 8.777; --dc-fit-word-n: 12">Structure (Gutterpress core)</span></h2>
+<p class="dg-lede">Every live entry in the package’s <code>components.yaml</code>: the markers, the classes you can add, and the tokens each component exposes. The chapters before this one show each in use.</p>
+<h2 data-name="markers"><span class="dc-fit" style="--dc-fit-adv: 5.646; --dc-fit-n: 7; --dc-fit-s: 0; --dc-fit-word-adv: 5.646; --dc-fit-word-n: 7">Markers</span></h2>
 <table>
-<thead data-source-range="13:14">
-<tr data-source-range="13:14">
+<thead data-source-range="14:15">
+<tr data-source-range="14:15">
 <th>Marker</th>
-<th>Closes</th>
-<th>Notes</th>
+<th>You write</th>
 </tr>
 </thead>
-<tbody data-source-range="15:21">
-<tr data-source-range="15:16">
-<td><code>@chapter [word] #id ch=&quot;N&quot;</code></td>
-<td>next <code>@chapter</code> / EOF</td>
-<td><code>ch</code> prints the footer. Words: <code>rules</code> <code>lore</code> <code>citizen-file</code> <code>specialty</code> set the chapter’s section colour; any other word is the label</td>
-</tr>
+<tbody data-source-range="16:74">
 <tr data-source-range="16:17">
-<td><code>@page [word] [.class...]</code></td>
-<td>next <code>@page</code></td>
-<td>Words: <code>chapter-start</code> <code>intro</code> <code>credits</code> <code>contents</code> <code>citizen-file</code> <code>specialty-catalog</code> <code>wall-2</code> <code>wall-4</code> <code>wall-6</code> <code>wall-7</code> <code>wall-10</code> <code>wall-11</code> <code>wall-14</code>, plus core’s <code>blank</code> and <code>full-bleed</code>: <a href="#ch-templates" data-gp-source-token="[Page Templates](#ch-templates)" data-gp-source-occurrence="0">Page Templates</a></td>
+<td><code>@callout</code></td>
+<td><code>@callout [note|warning|dm|vibe|origin|location|visit|example|read-aloud] label=&quot;…&quot; … @end-callout</code></td>
 </tr>
 <tr data-source-range="17:18">
-<td><code>@spread</code></td>
-<td>next <code>@spread</code> / <code>@page</code></td>
-<td>Two facing pages</td>
+<td><code>@dm-note</code></td>
+<td><code>@dm-note label=&quot;…&quot; … @end-dm-note</code></td>
 </tr>
 <tr data-source-range="18:19">
-<td><code>@section [word] [.class...]</code></td>
-<td><code>@end-section</code></td>
-<td>A region; bare = core’s plain box. Words: <code>panel</code> <code>flat</code> <code>catalog</code>, the kinds of text (<code>reference</code> <code>lore</code> <code>dm</code> <code>choose</code> <code>challenge</code>) and the component words (<code>npc</code> <code>fiction</code> <code>walkthrough</code> <code>cards</code> <code>flaws</code> <code>ideals</code> <code>dreams</code>)</td>
+<td><code>@definition</code></td>
+<td><code>@definition … @end-definition  (a term, a run of \`#### Term\` entries as a glossary, or \`#### heading\` / \`---\` / body)</code></td>
 </tr>
 <tr data-source-range="19:20">
-<td><code>@columns N</code></td>
-<td><code>@end-columns</code></td>
-<td><code>N</code> is 1 to 5. The one way to set content in columns; <code>@column-break</code> inside it starts the next column</td>
+<td><code>@definition lucid</code></td>
+<td><code>@definition lucid #### Lucid … @end-definition</code></td>
 </tr>
 <tr data-source-range="20:21">
-<td><code>@page-break</code> · <code>@column-break</code></td>
-<td>—</td>
-<td>Forced breaks</td>
+<td><code>@definition surreal</code></td>
+<td><code>@definition surreal #### Surreal … @end-definition</code></td>
 </tr>
-</tbody>
-</table>
-<h2 data-name="components-this-package"><span class="dc-fit" style="--dc-fit-adv: 16.818; --dc-fit-n: 25; --dc-fit-s: 2; --dc-fit-word-adv: 7.598; --dc-fit-word-n: 10">Components (this package)</span></h2>
-<table>
-<thead data-source-range="24:25">
+<tr data-source-range="21:22">
+<td><code>@procedure</code></td>
+<td><code>@procedure … 1. step … @end-procedure</code></td>
+</tr>
+<tr data-source-range="22:23">
+<td><code>@block</code></td>
+<td><code>@block panel|slate|shard label=&quot;Title&quot; … @end-block  (\`.dc-panel\` class form works too)</code></td>
+</tr>
+<tr data-source-range="23:24">
+<td><code>@roll-table</code></td>
+<td><code>@roll-table [die=d20] [label=&quot;…&quot;] / | Roll | Result | table with the author's own equal bands (1-4, 5-8, …) … @end-roll-table</code></td>
+</tr>
 <tr data-source-range="24:25">
-<th>Marker</th>
-<th>Closes</th>
-<th>Options</th>
+<td><code>@card lightbox</code></td>
+<td><code>@card lightbox .dc-neon-azure / #### BODY TAX: 2 / body … @end-card</code></td>
 </tr>
-</thead>
-<tbody data-source-range="26:52">
+<tr data-source-range="25:26">
+<td><code>@card</code></td>
+<td><code>@card / #### Heading / &gt; pull quote / body / &gt; footer … @end-card</code></td>
+</tr>
 <tr data-source-range="26:27">
-<td><code>@lede</code></td>
-<td><code>@end-lede</code></td>
-<td>—</td>
+<td><code>@flaws</code> <code>@ideals</code> <code>@dreams</code> <code>@section flaws</code> <code>@section ideals</code> <code>@section dreams</code></td>
+<td><code>@flaws | @ideals | @dreams … @end-flaws | @end-ideals | @end-dreams  (or @section flaws | ideals | dreams)</code></td>
 </tr>
 <tr data-source-range="27:28">
-<td><code>&gt; [!TYPE]</code></td>
-<td>end of blockquote</td>
-<td><code>NOTE</code> <code>WARNING</code> <code>DM</code> <code>VIBE</code> <code>ORIGIN</code> <code>LOCATION</code> <code>VISIT</code> <code>FLAVOR</code> <code>PULLQUOTE</code></td>
+<td><code>@gear</code></td>
+<td><code>@gear [augment|treasure|vehicle|drug] #### Name … @end-gear  (a @gear after a @gear closes the first)</code></td>
 </tr>
 <tr data-source-range="28:29">
-<td><code>@callout</code></td>
-<td><code>@end-callout</code></td>
-<td>a variant word: <code>note</code> <code>warning</code> <code>dm</code> <code>vibe</code> <code>origin</code> <code>location</code> <code>visit</code> <code>example</code> <code>read-aloud</code> (<code>@callout vibe</code>); <code>label=&quot;...&quot;</code>; <code>.dc-sidebar</code> floats it</td>
+<td><code>@gear augment</code></td>
+<td><code>@gear augment #### Name … @end-gear</code></td>
 </tr>
 <tr data-source-range="29:30">
-<td><code>@dm-note</code></td>
-<td><code>@end-dm-note</code></td>
-<td><code>label=&quot;...&quot;</code> (it is <code>@callout dm</code>)</td>
+<td><code>@gear treasure</code></td>
+<td><code>@gear treasure #### Name … @end-gear</code></td>
 </tr>
 <tr data-source-range="30:31">
-<td><code>@block</code></td>
-<td><code>@end-block</code></td>
-<td><code>.dc-panel</code> <code>.dc-slate</code> <code>.dc-shard</code>, <code>label=&quot;...&quot;</code></td>
+<td><code>@gear vehicle</code></td>
+<td><code>@gear vehicle #### Name … @end-gear</code></td>
 </tr>
 <tr data-source-range="31:32">
-<td><code>@definition [lucid|surreal]</code></td>
-<td><code>@end-definition</code></td>
-<td>a term, a run of <code>#### Term</code> entries (a glossary), or <code>####</code> + <code>---</code> + body; <code>lucid</code> and <code>surreal</code> are the two roll states, set as opposites</td>
+<td><code>@gear drug</code></td>
+<td><code>@gear drug #### Name … @end-gear</code></td>
 </tr>
 <tr data-source-range="32:33">
-<td><code>@faction</code></td>
-<td><code>@end-faction</code></td>
-<td>a kind word: <code>megacorp</code> <code>cabal</code> <code>cult</code> <code>enforcer</code>; <code>label=&quot;...&quot;</code></td>
+<td><code>@gear program</code></td>
+<td><code>@gear program / #### Name / &gt; tagline / **1 AP. ATTACK PROGRAM, 2 SesHP** / what it does … @end-gear</code></td>
 </tr>
 <tr data-source-range="33:34">
-<td><code>@roll-table</code></td>
-<td><code>@end-roll-table</code></td>
-<td><code>die=d20</code>, <code>label=&quot;...&quot;</code>; a pipe table inside</td>
+<td><code>@field</code></td>
+<td><code>@field [specs|traits|equipment|effects|side-effects|requires] label=&quot;…&quot; … @end-field  (or, inside a card, a paragraph that opens with **Label:**)</code></td>
 </tr>
 <tr data-source-range="34:35">
-<td><code>@procedure</code></td>
-<td><code>@end-procedure</code></td>
-<td>an ordered list</td>
+<td><code>@lede</code></td>
+<td><code>@lede … @end-lede</code></td>
 </tr>
 <tr data-source-range="35:36">
-<td><code>@outcome</code></td>
-<td><code>@end-outcome</code></td>
-<td><code>flush</code>; rows <code>roll | name | text</code></td>
+<td><code>@toc</code></td>
+<td><code>@toc … @end-toc  (also authored as raw &lt;div class=&quot;dc-toc&quot;&gt;)</code></td>
 </tr>
 <tr data-source-range="36:37">
-<td><code>@card</code></td>
-<td><code>@end-card</code></td>
-<td>inside <code>@flaws</code> / <code>@ideals</code> / <code>@dreams</code></td>
+<td><code>@outcome</code></td>
+<td><code>@outcome [flush] / 20 | Triumph | text / 11–19 | Success | text / 6–10 | Hard Choice | text / 2–5 | Failure | text / 1 | Catastrophe | text … @end-outcome, or any two-column pipe table whose first column holds a d20 result on every row (any headers, any order), in a skill card or outside one: the five standard bands 20, 11-19, 6-10, 2-5, 1, or an ability's own set (six bands, 16-19 over 11-15, 1-5, 2-10, 11+), a band with a label (&quot;20: Total Wholeness&quot;, &quot;20 – Triumph&quot;, &quot;Triumph (20)&quot;, &quot;On 11–19&quot;) or a tier's word alone (&quot;Success&quot;); each row takes the colour of the tier its band falls in, and a label is the row's name. Bands that overlap, leave 1-20 or straddle 10/11 stay a table; @roll-table is never a ladder. When every row's name is or contains a tier word (Success, Failure, Tough Choice, &quot;Ramp success&quot;…), the names colour the rows instead of their order, so a two-row Success/Failure check reads green then red; otherwise rows take the ladder's colours by position</code></td>
 </tr>
 <tr data-source-range="37:38">
-<td><code>@card-grid</code></td>
-<td><code>@end-card-grid</code></td>
-<td>a run of <code>@specialty</code> / <code>@specialty-card</code> inside <code>@columns 2</code></td>
+<td><code>@ladder</code></td>
+<td><code>@ladder / ### Triumphs (20) / text / ### Success (11–19) / text / ### Hard Choice (6-10) / text / ### Failure (2-5) / text / ### Catastrophe (1) / text … @end-ladder  (headings are the author's own words; only the band at the end is read; a hyphen, an en dash or -- all work)</code></td>
 </tr>
 <tr data-source-range="38:39">
-<td><code>@citizen-walkthrough</code></td>
-<td><code>@end-citizen-walkthrough</code></td>
-<td><code>####</code> field names and prose; <code>@columns 2</code> inside sets two fields side by side</td>
+<td><code>@specialty</code></td>
+<td><code>@specialty augmerc|proxy|streetwarden|gutterdruid|cybersurgeon|wirephreak|technosorcerer|etherlock|dualist|generalist (or .augmerc, {.augmerc}) … @end-specialty</code></td>
 </tr>
 <tr data-source-range="39:40">
-<td><code>@fiction-excerpt</code></td>
-<td><code>@end-fiction-excerpt</code></td>
-<td>prose; the first image floats</td>
+<td><code>@specialty-intro</code></td>
+<td><code>@specialty-intro … @end-specialty-intro</code></td>
 </tr>
 <tr data-source-range="40:41">
-<td><code>@npc-stat</code></td>
-<td><code>@end-npc-stat</code></td>
-<td><code>####</code> name, <code>&gt;</code> flavor, stat lines, <code>#####</code> labels; <code>@columns 2</code> inside sets the entries in columns</td>
+<td><code>@specialty-art</code></td>
+<td><code>@specialty-art … @end-specialty-art</code></td>
 </tr>
 <tr data-source-range="41:42">
-<td><code>@flaws</code> · <code>@ideals</code> · <code>@dreams</code></td>
-<td><code>@end-flaws</code> · <code>@end-ideals</code> · <code>@end-dreams</code></td>
-<td>a run of <code>@card</code> blocks</td>
+<td><code>@specialty-card</code></td>
+<td><code>@specialty-card … @end-specialty-card  (data-position=odd|even alternates per card)</code></td>
 </tr>
 <tr data-source-range="42:43">
-<td><code>@gear</code></td>
-<td><code>@end-gear</code></td>
-<td>a kind word (<code>augment</code> <code>treasure</code> <code>vehicle</code> <code>drug</code>; none is general gear); <code>####</code> name, <code>&gt;</code> tagline, body, field lines; the next <code>@gear</code> closes it</td>
+<td><code>@learning-path</code></td>
+<td><code>@learning-path / ### Title / &gt; subtitle / - Skill A / - Skill B … @end-learning-path</code></td>
 </tr>
 <tr data-source-range="43:44">
-<td><code>@field</code></td>
-<td><code>@end-field</code></td>
-<td>a variant word (<code>specs</code> <code>traits</code> <code>equipment</code> <code>effects</code> <code>side-effects</code> <code>requires</code>); <code>label=&quot;...&quot;</code></td>
+<td><code>@skill</code></td>
+<td><code>@skill [id=…] [{.dc-avoid-split}] / #### Name | Tier / &gt; flavor / 1. **N AP** *Ability:* text / ##### Sub-header / &gt; closing line … @end-skill</code></td>
 </tr>
 <tr data-source-range="44:45">
-<td><code>@toc</code></td>
-<td><code>@end-toc</code></td>
-<td>an ordered list of <code>[title](#id) --- blurb</code></td>
+<td><code>@card-grid</code> <code>@section cards</code></td>
+<td><code>@card-grid / @columns 2 / @specialty … / @end-columns / @end-card-grid  (or @section cards)</code></td>
 </tr>
 <tr data-source-range="45:46">
-<td><code>@specialty</code></td>
-<td><code>@end-specialty</code> / next <code>@specialty</code> / <code>@page</code> / <code>@section</code> / <code>@chapter</code></td>
-<td><code>augmerc</code> … <code>generalist</code>, as a word or a <code>.class</code></td>
+<td><code>@citizen-walkthrough</code> <code>@section walkthrough</code></td>
+<td><code>@citizen-walkthrough [@columns 2 … @end-columns] … @end-citizen-walkthrough  (or @section walkthrough)</code></td>
 </tr>
 <tr data-source-range="46:47">
-<td><code>@specialty-intro</code></td>
-<td><code>@end-specialty-intro</code></td>
-<td><code>##</code> name, <code>###</code> spec tweak</td>
+<td><code>@page citizen-file</code></td>
+<td><code>@page citizen-file</code></td>
 </tr>
 <tr data-source-range="47:48">
-<td><code>@specialty-art</code></td>
-<td><code>@end-specialty-art</code></td>
-<td>one image</td>
+<td><code>@page specialty-catalog</code></td>
+<td><code>@page specialty-catalog  ## title  @card-grid @columns 2 … ten @specialty / @specialty-card (Dualist fifth, Generalist last) … @end-columns @end-card-grid</code></td>
 </tr>
 <tr data-source-range="48:49">
-<td><code>@specialty-card</code></td>
-<td><code>@end-specialty-card</code></td>
-<td><code>#id</code>; <code>###</code> name, image, <code>&gt;</code> tagline, pitch</td>
+<td><code>@fiction-excerpt</code> <code>@section fiction</code></td>
+<td><code>@fiction-excerpt … @end-fiction-excerpt  (or @section fiction)</code></td>
 </tr>
 <tr data-source-range="49:50">
-<td><code>@learning-path</code></td>
-<td><code>@end-learning-path</code> / next <code>@learning-path</code> / end of its specialty</td>
-<td><code>###</code> title, <code>&gt;</code> subtitle, <code>- skills</code>, <code>**Augment:**</code></td>
+<td><code>@npc-stat</code> <code>@section npc</code></td>
+<td><code>@npc-stat [compact] [### bar] [@columns 2 … @end-columns] … @end-npc-stat  (or @section npc)</code></td>
 </tr>
 <tr data-source-range="50:51">
-<td><code>@skill</code></td>
-<td><code>@end-skill</code> / next <code>@skill</code> / end of its path</td>
-<td><code>id=&quot;...&quot;</code>, <code>{.dc-avoid-split}</code>; <code>#### Name | Tier</code>; <code>@columns 2</code> around part of the body</td>
+<td><code>@page chapter-start</code></td>
+<td><code>@page chapter-start</code></td>
 </tr>
 <tr data-source-range="51:52">
-<td><code>@continue</code></td>
-<td>—</td>
-<td>inside a skill: continuation card</td>
+<td><code>@page wall-2</code> <code>@page wall-4</code> <code>@page wall-6</code> <code>@page wall-7</code> <code>@page wall-10</code> <code>@page wall-11</code> <code>@page wall-14</code></td>
+<td><code>@page wall-4   (or \`.dc-page-wall-4\` beside another page word: @page chapter-start .dc-page-wall-4)</code></td>
+</tr>
+<tr data-source-range="52:53">
+<td><code>@page credits</code></td>
+<td><code>@page credits</code></td>
+</tr>
+<tr data-source-range="53:54">
+<td><code>@page contents</code></td>
+<td><code>@page contents</code></td>
+</tr>
+<tr data-source-range="54:55">
+<td><code>@page intro</code></td>
+<td><code>@page intro</code></td>
+</tr>
+<tr data-source-range="55:56">
+<td><code>@chapter rules</code></td>
+<td><code>@chapter rules #id ch=&quot;N&quot;</code></td>
+</tr>
+<tr data-source-range="56:57">
+<td><code>@chapter lore</code></td>
+<td><code>@chapter lore #id ch=&quot;N&quot;</code></td>
+</tr>
+<tr data-source-range="57:58">
+<td><code>@chapter dm</code></td>
+<td><code>@chapter dm #id ch=&quot;N&quot;</code></td>
+</tr>
+<tr data-source-range="58:59">
+<td><code>@chapter gear</code></td>
+<td><code>@chapter gear #id ch=&quot;N&quot;</code></td>
+</tr>
+<tr data-source-range="59:60">
+<td><code>@chapter citizen-file</code></td>
+<td><code>@chapter citizen-file #id ch=&quot;N&quot;</code></td>
+</tr>
+<tr data-source-range="60:61">
+<td><code>@chapter specialty</code></td>
+<td><code>@chapter specialty #id ch=&quot;N&quot;</code></td>
+</tr>
+<tr data-source-range="61:62">
+<td><code>@section panel</code></td>
+<td><code>@section panel … @end-section  (or @section .dc-section-panel)</code></td>
+</tr>
+<tr data-source-range="62:63">
+<td><code>@section catalog</code></td>
+<td><code>@section catalog ## Title … @columns 2 @gear augment … @end-columns @end-section</code></td>
+</tr>
+<tr data-source-range="63:64">
+<td><code>@section weapons</code></td>
+<td><code>@section weapons ### Title … tables, entries, #### sub-heads … @end-section</code></td>
+</tr>
+<tr data-source-range="64:65">
+<td><code>@section explosives</code></td>
+<td><code>@section explosives ### Title … tables, entries, #### sub-heads … @end-section</code></td>
+</tr>
+<tr data-source-range="65:66">
+<td><code>@section armor</code></td>
+<td><code>@section armor ### Title … tables, entries, #### sub-heads … @end-section</code></td>
+</tr>
+<tr data-source-range="66:67">
+<td><code>@section flat</code></td>
+<td><code>@section flat … @end-section  (or @section .dc-section-flat)</code></td>
+</tr>
+<tr data-source-range="67:68">
+<td><code>@section reference</code></td>
+<td><code>@section reference … @end-section  (a table or list to look up: prices, conditions, a menu of options)</code></td>
+</tr>
+<tr data-source-range="68:69">
+<td><code>@section challenge</code></td>
+<td><code>@section challenge / ### Title / description, options (####), @outcome … @end-section  (one obstacle the crew must beat: a chase leg, a heist beat, a trap)</code></td>
+</tr>
+<tr data-source-range="69:70">
+<td><code>@section lore</code></td>
+<td><code>@section lore … @end-section  (setting and world text)</code></td>
+</tr>
+<tr data-source-range="70:71">
+<td><code>@section district</code></td>
+<td><code>@section district .dc-neon-pink … @end-section  (a place: a district, a venue)</code></td>
+</tr>
+<tr data-source-range="71:72">
+<td><code>@section dm</code></td>
+<td><code>@section dm … @end-section  (advice for the Dream Master, behind the screen)</code></td>
+</tr>
+<tr data-source-range="72:73">
+<td><code>@section choose</code></td>
+<td><code>@section choose … @end-section  (a pick-one choice the player writes on the Citizen File)</code></td>
+</tr>
+<tr data-source-range="73:74">
+<td><code>@faction</code></td>
+<td><code>@faction [megacorp|cabal|cult|enforcer] [label=&quot;…&quot;] / #### Name / fields and prose … @end-faction</code></td>
 </tr>
 </tbody>
 </table>
 <h2 data-name="classes-you-can-add"><span class="dc-fit" style="--dc-fit-adv: 12.932; --dc-fit-n: 19; --dc-fit-s: 3; --dc-fit-word-adv: 5.341; --dc-fit-word-n: 7">Classes you can add</span></h2>
 <table>
-<thead data-source-range="56:57">
-<tr data-source-range="56:57">
+<thead data-source-range="77:78">
+<tr data-source-range="77:78">
 <th>Class</th>
-<th>Goes on</th>
 <th>Effect</th>
 </tr>
 </thead>
-<tbody data-source-range="58:83">
-<tr data-source-range="58:59">
-<td><code>.dc-avoid-split</code></td>
-<td><code>@section</code>, <code>@skill</code>, <code>@faction</code>, <code>@npc-stat</code></td>
-<td>Keep the box whole: it moves to the next page rather than splitting (all split by default but a creature). It sets the keep-whole tokens below</td>
-</tr>
-<tr data-source-range="59:60">
-<td><code>.dc-snug</code></td>
-<td><code>@section</code>, <code>@page</code></td>
-<td>Tighten the space under paragraphs and list items; it sets <code>--dc-flow-gap</code> to 0.04in</td>
-</tr>
-<tr data-source-range="60:61">
-<td><code>.gp-no-break</code></td>
-<td><code>@section</code></td>
-<td>Core’s never-split class</td>
-</tr>
-<tr data-source-range="61:62">
-<td><code>.gp-break-before</code></td>
-<td>a heading</td>
-<td>New page before it</td>
-</tr>
-<tr data-source-range="62:63">
-<td><code>.dc-page-chapter-start</code> · <code>.dc-page-intro</code> · <code>.dc-page-credits</code> · <code>.dc-page-contents</code> · <code>.dc-page-citizen-file</code> · <code>.dc-page-specialty-catalog</code> · <code>.dc-page-wall-N</code> (2, 4, 6, 7, 10, 11, 14)</td>
-<td><code>@page</code></td>
-<td>What the page words write. The old raw pairs (<code>.page-chapter-start .dc-chapter-start</code>, <code>.page-credits .dc-credits</code>, <code>.page-intro</code>, <code>.page-toc</code>, <code>.dc-citizen-file-page</code>) are no longer styled</td>
-</tr>
-<tr data-source-range="63:64">
-<td><code>.dc-chapter-rules</code> · <code>.dc-chapter-dm</code> · <code>.dc-chapter-gear</code> · <code>.dc-chapter-lore</code> · <code>.dc-chapter-citizen-file</code> · <code>.dc-chapter-specialty</code></td>
-<td><code>@chapter</code></td>
-<td>What the chapter words write</td>
-</tr>
-<tr data-source-range="64:65">
-<td><code>.dc-section-panel</code> · <code>.dc-section-flat</code></td>
-<td><code>@section</code></td>
-<td>What <code>@section panel</code> and <code>flat</code> write</td>
-</tr>
-<tr data-source-range="65:66">
-<td><code>.dc-section-reference</code> · <code>.dc-section-lore</code> · <code>.dc-section-dm</code> · <code>.dc-section-choose</code></td>
-<td><code>@section</code></td>
-<td>What <code>@section reference</code>, <code>lore</code>, <code>dm</code> and <code>choose</code> write (with <code>.dc-section-panel</code>)</td>
-</tr>
-<tr data-source-range="66:67">
-<td><code>.dc-npc-compact</code></td>
-<td><code>@section</code></td>
-<td>What <code>@npc-stat compact</code> writes</td>
-</tr>
-<tr data-source-range="67:68">
-<td><code>.dc-sidebar</code></td>
-<td>a callout</td>
-<td>Float it right, text wrapping on its left</td>
-</tr>
-<tr data-source-range="68:69">
-<td><code>.dc-catalog</code></td>
-<td><code>@section</code></td>
-<td>What <code>@section catalog</code> writes (with <code>.dc-section-panel</code>)</td>
-</tr>
-<tr data-source-range="69:70">
-<td><code>.dc-section-weapons</code> <code>.dc-section-explosives</code> <code>.dc-section-armor</code></td>
-<td><code>@section</code></td>
-<td>What <code>@section weapons</code>, <code>explosives</code>, <code>armor</code> write (with <code>.dc-section-panel</code> <code>.dc-catalog</code>)</td>
-</tr>
-<tr data-source-range="70:71">
-<td><code>.dc-entry</code> · <code>.dc-gear</code> <code>.dc-augment</code> <code>.dc-treasure</code> <code>.dc-vehicle</code> <code>.dc-drug</code></td>
-<td><code>@gear</code> and its kind words</td>
-<td>The entry card family; the kind class sets its tokens</td>
-</tr>
-<tr data-source-range="71:72">
-<td><code>.dc-field</code> · <code>.dc-field-&lt;variant&gt;</code> · <code>.dc-field-label</code></td>
-<td><code>@field</code></td>
-<td>What <code>@field</code> and a <code>**Label:**</code> paragraph in a card write</td>
-</tr>
-<tr data-source-range="72:73">
-<td><code>.dc-npc-stat</code></td>
-<td><code>@section</code></td>
-<td>What <code>@npc-stat</code> and <code>@section npc</code> write (with <code>.dc-section-panel</code>)</td>
-</tr>
-<tr data-source-range="73:74">
-<td><code>.dc-fiction-excerpt</code></td>
-<td><code>@section</code></td>
-<td>What <code>@fiction-excerpt</code> and <code>@section fiction</code> write: a hole smashed in the wall with the page behind it, narrative typography, auto art float</td>
-</tr>
-<tr data-source-range="74:75">
-<td><code>.dc-citizen-walkthrough</code></td>
-<td><code>@section</code></td>
-<td>What <code>@citizen-walkthrough</code> writes (with <code>.dc-section-panel</code>)</td>
-</tr>
-<tr data-source-range="75:76">
-<td><code>.dc-card-grid</code></td>
-<td><code>@section</code></td>
-<td>Density for a run of specialty cards (set in <code>@columns 2</code>); no chrome</td>
-</tr>
-<tr data-source-range="76:77">
-<td><code>.dc-flaws</code> · <code>.dc-ideals</code> · <code>.dc-dreams</code></td>
-<td><code>@section</code> of <code>@card</code></td>
-<td>The kind of choice (flaw, ideal, dream): colour, silhouette and chip per step</td>
-</tr>
-<tr data-source-range="77:78">
-<td><code>.dc-chevron</code></td>
-<td><code>#</code> heading</td>
-<td>Chevron banner</td>
-</tr>
-<tr data-source-range="78:79">
-<td><code>.dc-spray</code></td>
-<td><code>##</code> heading</td>
-<td>Spray banner</td>
-</tr>
+<tbody data-source-range="79:97">
 <tr data-source-range="79:80">
-<td><code>.dc-logo</code></td>
-<td>any heading, a paragraph</td>
-<td>The CREATUREPUNK logo look: yellow Creaturepunk caps, on an ink plate (<code>#</code>, <code>##</code>) or outlined in ink (smaller)</td>
+<td><code>.dc-neon-sign</code></td>
+<td>Draw a heading’s word as a neon sign, in tubes, at the heading’s own size.</td>
 </tr>
 <tr data-source-range="80:81">
-<td><code>.dc-spec-tweak</code> · <code>.dc-no-top</code></td>
-<td><code>###</code> heading</td>
-<td>Spec-tweak rule; no top margin</td>
+<td><code>.dc-flush</code></td>
+<td>Run a tape, stat block, sticker chain, pull quote or outcome ladder edge to edge, with no side margin.</td>
 </tr>
 <tr data-source-range="81:82">
-<td><code>.dc-img-float-left</code> · <code>.dc-img-float-right</code></td>
-<td>an image</td>
-<td>Float at 44% width</td>
+<td><code>.dc-chevron</code></td>
+<td>Set a heading as a deep-magenta chevron banner (an h1 under @page intro, credits or contents already is one).</td>
 </tr>
 <tr data-source-range="82:83">
-<td><code>.dc-flush</code></td>
-<td>tape, stat block, stickers</td>
-<td>Edge to edge</td>
+<td><code>.dc-spray</code></td>
+<td>Set a heading as a stencil tag: a stepped overspray edge and a dashed stencil line.</td>
+</tr>
+<tr data-source-range="83:84">
+<td><code>.dc-logo</code></td>
+<td>Set a heading or a line like the CREATUREPUNK logo: yellow Creaturepunk caps, on an ink plate for a # or ##, with an ink outline for anything smaller.</td>
+</tr>
+<tr data-source-range="84:85">
+<td><code>.dc-spec-tweak</code> <code>.dc-no-top</code></td>
+<td>Set a heading as a Spec Tweak title, sized to one line; .dc-no-top drops its top margin.</td>
+</tr>
+<tr data-source-range="85:86">
+<td><code>.dc-avoid-split</code></td>
+<td>Keep this section, skill card, faction or creature on one page: it moves to the next page rather than splitting.</td>
+</tr>
+<tr data-source-range="86:87">
+<td><code>.dc-snug</code></td>
+<td>Tighten the space under paragraphs and list items in this section or page, for one that overflows by a line or two.</td>
+</tr>
+<tr data-source-range="87:88">
+<td><code>.dc-column-rule</code></td>
+<td>Draw a hairline between the columns of this run; runs have none by default.</td>
+</tr>
+<tr data-source-range="88:89">
+<td><code>.dc-half</code> <code>.dc-narrow</code> <code>.dc-wide</code></td>
+<td>A sheet’s width in a row: half, narrow (38%) or wide (62%); two adjacent sheets whose widths complete a row sit side by side.</td>
+</tr>
+<tr data-source-range="89:90">
+<td><code>.dc-pu-cont</code></td>
+<td>A paste-up sheet that carries on from the one before it: a clean top, no title tag.</td>
+</tr>
+<tr data-source-range="90:91">
+<td><code>.dc-pu-bill</code> <code>.dc-pu-bill-mid</code></td>
+<td>A ## that shouts: cream display type on ink at twice h1 (1.5x with .dc-pu-bill-mid).</td>
+</tr>
+<tr data-source-range="91:92">
+<td><code>.dc-pu-tag</code></td>
+<td>A sub-head pasted on mid-sheet as a tag, like the sheet’s own title.</td>
+</tr>
+<tr data-source-range="92:93">
+<td><code>.dc-pu-plate</code></td>
+<td>A framed print pasted on the wall: a cream frame, a hard shadow, a tilt.</td>
+</tr>
+<tr data-source-range="93:94">
+<td><code>.dc-pu-cutout</code></td>
+<td>A cut-out pinned to the wall: transparent art, tilted.</td>
+</tr>
+<tr data-source-range="94:95">
+<td><code>.dc-h3</code> <code>.dc-h4</code> <code>.dc-h5</code> <code>.dc-h6</code></td>
+<td>Give a heading, or a paragraph, the look of a lower level without changing its place in the outline.</td>
+</tr>
+<tr data-source-range="95:96">
+<td><code>.dc-img-float-left</code> <code>.dc-img-float-right</code></td>
+<td>Float an image to one side at 44% of the column, text wrapping beside it (core’s .gp-left and .gp-right do the same).</td>
+</tr>
+<tr data-source-range="96:97">
+<td><code>.dc-sidebar</code></td>
+<td>Float a callout to the right at about a third of the width, body text wrapping on its left.</td>
 </tr>
 </tbody>
 </table>
-<h2 data-name="inline-html"><span class="dc-fit" style="--dc-fit-adv: 7.359; --dc-fit-n: 11; --dc-fit-s: 1; --dc-fit-word-adv: 4.296; --dc-fit-word-n: 6">Inline HTML</span></h2>
+<h2 data-name="classes-and-html-you-write"><span class="dc-fit" style="--dc-fit-adv: 17.842; --dc-fit-n: 26; --dc-fit-s: 4; --dc-fit-word-adv: 5.341; --dc-fit-word-n: 7">Classes and HTML you write</span></h2>
 <table>
-<thead data-source-range="86:87">
-<tr data-source-range="86:87">
+<thead data-source-range="100:101">
+<tr data-source-range="100:101">
+<th>Component</th>
 <th>You write</th>
-<th>Renders</th>
 </tr>
 </thead>
-<tbody data-source-range="88:95">
-<tr data-source-range="88:89">
-<td><code>&lt;span class=&quot;dc-tag&quot;&gt;Melee&lt;/span&gt;</code></td>
-<td>keyword chip</td>
+<tbody data-source-range="102:110">
+<tr data-source-range="102:103">
+<td>block-variants</td>
+<td><code>@block panel | slate | shard</code></td>
 </tr>
-<tr data-source-range="89:90">
-<td><code>&lt;span class=&quot;dc-classtag augmerc&quot;&gt;Augmerc&lt;/span&gt;</code></td>
-<td>specialty identity pill</td>
+<tr data-source-range="103:104">
+<td>tape</td>
+<td><code>&lt;div class=&quot;dc-tape&quot;&gt;…&lt;/div&gt;  (add dc-flush to run edge to edge)</code></td>
 </tr>
-<tr data-source-range="90:91">
-<td><code>&lt;span class=&quot;dc-ap&quot;&gt;2 AP&lt;/span&gt;</code> · <code>.free</code> · <code>.var</code></td>
-<td>AP chip in prose</td>
+<tr data-source-range="104:105">
+<td>classtag</td>
+<td><code>raw &lt;span class=&quot;dc-classtag &lt;specialty&gt;&quot;&gt;</code></td>
 </tr>
-<tr data-source-range="91:92">
-<td><code>&lt;div class=&quot;dc-tape dc-flush&quot;&gt;Label&lt;/div&gt;</code></td>
-<td>tape, edge to edge</td>
+<tr data-source-range="105:106">
+<td>tag</td>
+<td><code>raw &lt;span class=&quot;dc-tag&quot;&gt;</code></td>
 </tr>
-<tr data-source-range="92:93">
-<td><code>&lt;div class=&quot;dc-stat [dc-flush]&quot;&gt;...&lt;/div&gt;</code></td>
-<td>four-cell stat grid (<a href="#ch-panels" data-gp-source-token="[Panels, Cards &amp; Data](#ch-panels)" data-gp-source-occurrence="0">Panels, Cards &amp; Data</a>)</td>
+<tr data-source-range="106:107">
+<td>human-callout</td>
+<td><code>raw &lt;div class=&quot;dc-sidebar&quot;&gt;&lt;div class=&quot;dc-human-callout&quot;&gt;…  (NPC sidebar)</code></td>
 </tr>
-<tr data-source-range="93:94">
-<td><code>&lt;div class=&quot;dc-at-a-glance-card&quot;&gt;...&lt;/div&gt;</code> in <code>@columns 3</code></td>
-<td>label band over a value, as a tile</td>
+<tr data-source-range="107:108">
+<td>at-a-glance-card</td>
+<td><code>@columns 3 / raw &lt;div class=&quot;dc-at-a-glance-card&quot;&gt; × 3 / @end-columns</code></td>
 </tr>
-<tr data-source-range="94:95">
-<td><code>&lt;div class=&quot;dc-sidebar&quot;&gt;&lt;div class=&quot;dc-human-callout&quot;&gt;...</code></td>
-<td>floated contact card</td>
+<tr data-source-range="108:109">
+<td>stat-block</td>
+<td><code>raw &lt;div class=&quot;dc-stat [dc-flush]&quot;&gt; with .dc-stat-head, .dc-stat-grid cells and .dc-stat-line</code></td>
+</tr>
+<tr data-source-range="109:110">
+<td>full-page</td>
+<td><code>@page .dc-full-page  (core's @page full-bleed gets the same geometry and named page)</code></td>
 </tr>
 </tbody>
 </table>
 <h2 data-name="tokens-by-component"><span class="dc-fit" style="--dc-fit-adv: 13.644; --dc-fit-n: 19; --dc-fit-s: 2; --dc-fit-word-adv: 7.12; --dc-fit-word-n: 9">Tokens by component</span></h2>
-<p>Reset any of these in a book’s own sheet, at <code>:root</code> or at a chapter id. Defaults live in the package’s <code>styles/dc-component-defaults.css</code>; shapes are <code>polygon(...)</code> clip-paths.</p>
+<p>Reset any of these in a book’s own sheet, at <code>:root</code> or at a chapter id. Defaults live in the package’s <code>styles/dc-component-defaults.css</code>.</p>
 <table>
-<thead data-source-range="101:102">
-<tr data-source-range="101:102">
+<thead data-source-range="115:116">
+<tr data-source-range="115:116">
 <th>Component</th>
 <th>Tokens</th>
 </tr>
 </thead>
-<tbody data-source-range="103:139">
-<tr data-source-range="103:104">
-<td>Section chassis</td>
-<td><code>--dc-section-bg</code> <code>--dc-section-accent</code></td>
-</tr>
-<tr data-source-range="104:105">
-<td>Keep whole (<code>avoid</code> or <code>auto</code>)</td>
-<td><code>--dc-section-break-inside</code> (with <code>--dc-section-edge: 0px</code>) <code>--dc-catalog-break-inside</code> <code>--dc-npc-stat-break-inside</code> <code>--dc-skill-card-break-inside</code> <code>--dc-faction-break-inside</code></td>
-</tr>
-<tr data-source-range="105:106">
-<td>Space under paragraphs and list items</td>
-<td><code>--dc-flow-gap</code> (unset by default)</td>
-</tr>
-<tr data-source-range="106:107">
-<td>Art by context</td>
-<td><code>--dc-entry-art-width</code> <code>--dc-credits-art-height</code></td>
-</tr>
-<tr data-source-range="107:108">
-<td>Page text (free-standing headings and prose)</td>
-<td><code>--dc-page-title-ink</code> <code>--dc-page-slip-bg</code> <code>--dc-page-slip-ink</code> <code>--dc-page-slip-edge</code> <code>--dc-page-slip-shadow</code> <code>--dc-page-slip-bolt</code> <code>--dc-page-slip-bolt-face</code> <code>--dc-page-slip-bolt-size</code> <code>--dc-page-slip-gap</code> <code>--dc-page-slip-foot</code> <code>--dc-page-sheet-pad</code> <code>--dc-heading-gap</code></td>
-</tr>
-<tr data-source-range="108:109">
-<td>Lede</td>
-<td><code>--dc-intro-bg</code> <code>--dc-intro-accent</code> <code>--dc-intro-color</code> <code>--dc-intro-size</code> <code>--dc-intro-weight</code> <code>--dc-intro-style</code> <code>--dc-intro-rail</code> <code>--dc-intro-ring</code> <code>--dc-intro-shape</code> <code>--dc-intro-ink</code></td>
-</tr>
-<tr data-source-range="109:110">
-<td>Flavor</td>
-<td><code>--dc-flavor-accent</code> <code>--dc-flavor-accent-width</code> <code>--dc-flavor-color</code> <code>--dc-flavor-bg</code></td>
-</tr>
-<tr data-source-range="110:111">
-<td>Pull quote</td>
-<td><code>--dc-pullquote-accent</code> <code>--dc-pullquote-bg</code></td>
-</tr>
-<tr data-source-range="111:112">
-<td>Alerts, callout, DM note</td>
-<td><code>--dc-alert-bg</code> <code>--dc-alert-border</code> <code>--dc-alert-fg</code> <code>--dc-alert-label-color</code> <code>--dc-alert-border-width</code> <code>--dc-alert-label-size</code> <code>--dc-alert-body-size</code> <code>--dc-alert-frame</code> <code>--dc-alert-frame-width</code> <code>--dc-alert-label-bg</code> <code>--dc-alert-label-pad</code></td>
-</tr>
-<tr data-source-range="112:113">
-<td>Tape</td>
-<td><code>--dc-tape-bg</code> <code>--dc-tape-border</code> <code>--dc-tape-color</code> <code>--dc-tape-shape</code></td>
-</tr>
-<tr data-source-range="113:114">
-<td>Tag (inline chip)</td>
-<td><code>--dc-tag-bg</code> <code>--dc-tag-fg</code> <code>--dc-tag-border</code></td>
-</tr>
-<tr data-source-range="114:115">
-<td>Chevron · Spray</td>
-<td><code>--dc-chevron-bg</code> <code>--dc-chevron-color</code> <code>--dc-chevron-font-size</code> · <code>--dc-spray-bg</code> <code>--dc-spray-color</code> <code>--dc-spray-stencil</code></td>
-</tr>
-<tr data-source-range="115:116">
-<td>Logo</td>
-<td><code>--dc-logo-color</code> <code>--dc-logo-outline</code> <code>--dc-logo-outline-width</code> <code>--dc-logo-bolt</code></td>
-</tr>
-<tr data-source-range="116:117">
-<td>Class tag</td>
-<td><code>--dc-classtag-color</code></td>
-</tr>
+<tbody data-source-range="117:188">
 <tr data-source-range="117:118">
-<td>Roll the die</td>
-<td><code>--dc-accent-ink</code></td>
+<td>alert</td>
+<td><code>--dc-alert-bg</code> <code>--dc-alert-border</code> <code>--dc-alert-fg</code> <code>--dc-alert-label-color</code> <code>--dc-alert-border-width</code> <code>--dc-alert-label-size</code> <code>--dc-alert-body-size</code> <code>--dc-alert-label-weight</code> <code>--dc-alert-label-spacing</code> <code>--dc-alert-label-margin</code> <code>--dc-alert-margin-top</code> <code>--dc-alert-shape</code> <code>--dc-alert-frame</code> <code>--dc-alert-frame-width</code> <code>--dc-alert-overflow</code> <code>--dc-alert-label-bg</code> <code>--dc-alert-label-pad</code></td>
 </tr>
 <tr data-source-range="118:119">
-<td>Block</td>
-<td><code>--dc-block-bg</code> <code>--dc-block-fg</code> <code>--dc-block-accent</code> <code>--dc-block-title-bg</code> <code>--dc-block-title-fg</code> <code>--dc-block-title-rule</code> <code>--dc-block-tag</code> <code>--dc-block-tag-edge</code></td>
+<td>flavor</td>
+<td><code>--dc-flavor-accent</code> <code>--dc-flavor-accent-width</code> <code>--dc-flavor-color</code> <code>--dc-flavor-bg</code></td>
 </tr>
 <tr data-source-range="119:120">
-<td>Section chip (<code>dm</code>, <code>choose</code>)</td>
-<td><code>--dc-section-tab</code> <code>--dc-section-tab-bg</code> <code>--dc-section-tab-fg</code></td>
+<td>pullquote</td>
+<td><code>--dc-pullquote-accent</code> <code>--dc-pullquote-bg</code></td>
 </tr>
 <tr data-source-range="120:121">
-<td>Roll table</td>
-<td><code>--dc-roll-table-accent</code> <code>--dc-roll-table-surface</code> <code>--dc-roll-table-head-bg</code></td>
+<td>definition</td>
+<td><code>--dc-definition-block-surface</code> <code>--dc-definition-block-accent</code> <code>--dc-definition-block-accent-width</code> <code>--dc-definition-block-shape</code> <code>--dc-definition-block-fg</code> <code>--dc-definition-block-term</code> <code>--dc-definition-block-style</code> <code>--dc-definition-block-frame</code> <code>--dc-definition-block-rule-bottom</code> <code>--dc-definition-block-pad</code></td>
 </tr>
 <tr data-source-range="121:122">
-<td>Faction</td>
-<td><code>--dc-faction-accent</code> <code>--dc-faction-badge-fg</code> <code>--dc-faction-shape</code> <code>--dc-faction-surface</code> <code>--dc-faction-band</code> <code>--dc-faction-band-height</code> <code>--dc-faction-title</code></td>
+<td>definition-lucid</td>
+<td><code>--dc-definition-block-surface</code> <code>--dc-definition-block-accent</code> <code>--dc-definition-block-shape</code> <code>--dc-definition-block-frame</code> <code>--dc-definition-block-style</code> <code>--dc-definition-block-pad</code></td>
 </tr>
 <tr data-source-range="122:123">
-<td>Choice card (set by <code>@flaws</code> <code>@ideals</code> <code>@dreams</code>)</td>
-<td><code>--dc-choice-accent</code> <code>--dc-choice-surface</code> <code>--dc-choice-tint</code> <code>--dc-choice-kind</code> <code>--dc-choice-edge</code> <code>--dc-choice-band</code> <code>--dc-choice-rail</code> <code>--dc-card-shape</code></td>
+<td>definition-surreal</td>
+<td><code>--dc-definition-block-surface</code> <code>--dc-definition-block-accent</code> <code>--dc-definition-block-shape</code> <code>--dc-definition-block-fg</code> <code>--dc-definition-block-term</code> <code>--dc-definition-block-frame</code> <code>--dc-definition-block-style</code> <code>--dc-definition-block-pad</code></td>
 </tr>
 <tr data-source-range="123:124">
-<td>Entry card (<code>@gear</code> and its kinds)</td>
-<td><code>--dc-entry-accent</code> <code>--dc-entry-ink</code> <code>--dc-entry-surface</code> <code>--dc-entry-shape</code> <code>--dc-entry-radius</code> <code>--dc-entry-ornament</code> <code>--dc-entry-orn-inset</code> <code>--dc-entry-orn-bg</code> <code>--dc-entry-orn-border</code> <code>--dc-entry-orn-clip</code> <code>--dc-entry-orn-z</code> <code>--dc-entry-frame</code> <code>--dc-entry-badge-bg</code> <code>--dc-entry-badge-fg</code> <code>--dc-entry-badge-shape</code> <code>--dc-entry-badge-radius</code></td>
-</tr>
-<tr data-source-range="124:125">
-<td>Field</td>
-<td><code>--dc-field-surface</code> <code>--dc-field-fg</code> <code>--dc-field-label-fg</code> <code>--dc-field-edge-width</code> <code>--dc-field-edge-style</code></td>
-</tr>
-<tr data-source-range="125:126">
-<td>Procedure</td>
+<td>procedure</td>
 <td><code>--dc-steps-accent</code> <code>--dc-steps-surface</code></td>
 </tr>
+<tr data-source-range="124:125">
+<td>block</td>
+<td><code>--dc-block-bg</code> <code>--dc-block-fg</code> <code>--dc-block-accent</code> <code>--dc-block-title-bg</code> <code>--dc-block-title-fg</code> <code>--dc-block-title-rule</code> <code>--dc-block-tag</code> <code>--dc-block-tag-edge</code></td>
+</tr>
+<tr data-source-range="125:126">
+<td>roll-table</td>
+<td><code>--dc-roll-table-accent</code> <code>--dc-roll-table-surface</code> <code>--dc-roll-table-head-bg</code></td>
+</tr>
 <tr data-source-range="126:127">
-<td>At-a-glance tile</td>
-<td><code>--dc-at-a-glance-accent</code> <code>--dc-at-a-glance-value</code></td>
+<td>neon-sign-heading</td>
+<td><code>--dc-neon</code> <code>--dc-neon-core</code> <code>--dc-neon-ring-1</code> <code>--dc-neon-ring-2</code></td>
 </tr>
 <tr data-source-range="127:128">
-<td>Stat strip</td>
-<td><code>--dc-stat-strip-accent</code> <code>--dc-stat-strip-value</code></td>
+<td>card-lightbox</td>
+<td><code>--dc-neon</code> <code>--dc-neon-core</code></td>
 </tr>
 <tr data-source-range="128:129">
-<td>Definition</td>
-<td><code>--dc-definition-block-surface</code> <code>--dc-definition-block-accent</code> <code>--dc-definition-block-term</code> <code>--dc-definition-block-accent-width</code> <code>--dc-definition-block-rule-bottom</code> <code>--dc-definition-block-shape</code> <code>--dc-definition-block-fg</code> <code>--dc-definition-block-style</code> <code>--dc-definition-block-frame</code> <code>--dc-definition-block-pad</code></td>
+<td>card</td>
+<td><code>--dc-card-shape</code> <code>--dc-choice-accent</code> <code>--dc-choice-surface</code> <code>--dc-choice-tint</code> <code>--dc-choice-kind</code> <code>--dc-choice-edge</code> <code>--dc-choice-band</code> <code>--dc-choice-rail</code></td>
 </tr>
 <tr data-source-range="129:130">
-<td>Outcome ladder</td>
-<td><code>--dc-outcomes-surface</code> <code>--dc-outcomes-border</code> <code>--dc-outcomes-inner-border</code> <code>--dc-outcomes-label-bg</code> <code>--dc-outcomes-label-color</code> <code>--dc-outcome-key-color</code> <code>--dc-outcome-name-color</code> <code>--dc-outcome-name-opacity</code> <code>--dc-outcome-key-col</code></td>
+<td>card-variants</td>
+<td><code>--dc-choice-accent</code> <code>--dc-choice-surface</code> <code>--dc-choice-tint</code> <code>--dc-choice-kind</code> <code>--dc-choice-edge</code> <code>--dc-choice-band</code> <code>--dc-choice-rail</code> <code>--dc-card-shape</code></td>
 </tr>
 <tr data-source-range="130:131">
-<td>NPC stat block</td>
-<td><code>--dc-npc-stat-primary</code> <code>--dc-npc-stat-secondary</code> <code>--dc-npc-stat-label-color</code> <code>--dc-npc-stat-rule</code> <code>--dc-npc-stat-rule-width</code></td>
+<td>gear</td>
+<td><code>--dc-entry-accent</code> <code>--dc-entry-ink</code> <code>--dc-entry-surface</code> <code>--dc-entry-rail</code> <code>--dc-entry-rule</code> <code>--dc-entry-kind</code> <code>--dc-entry-art-width</code> <code>--dc-entry-shape</code> <code>--dc-entry-radius</code> <code>--dc-entry-ornament</code> <code>--dc-entry-orn-inset</code> <code>--dc-entry-orn-bg</code> <code>--dc-entry-orn-border</code> <code>--dc-entry-orn-clip</code> <code>--dc-entry-orn-z</code> <code>--dc-entry-frame</code> <code>--dc-entry-badge-bg</code> <code>--dc-entry-badge-fg</code> <code>--dc-entry-badge-shape</code> <code>--dc-entry-badge-radius</code></td>
 </tr>
 <tr data-source-range="131:132">
-<td>Fiction excerpt</td>
-<td><code>--dc-fiction-bg</code> <code>--dc-fiction-cavity</code> <code>--dc-fiction-title-size</code> <code>--dc-fiction-hole</code> <code>--dc-fiction-shape</code> <code>--dc-fiction-line-height</code> <code>--dc-fiction-art-float</code> <code>--dc-fiction-art-width</code> <code>--dc-fiction-art-outline</code> <code>--dc-fiction-art-shadow</code></td>
+<td>augment</td>
+<td><code>--dc-entry-accent</code> <code>--dc-entry-ink</code> <code>--dc-entry-surface</code> <code>--dc-entry-rail</code> <code>--dc-entry-rule</code> <code>--dc-entry-kind</code> <code>--dc-entry-shape</code> <code>--dc-entry-ornament</code> <code>--dc-entry-orn-inset</code> <code>--dc-entry-orn-bg</code> <code>--dc-entry-orn-border</code> <code>--dc-entry-orn-clip</code> <code>--dc-entry-orn-z</code> <code>--dc-entry-frame</code> <code>--dc-entry-badge-bg</code> <code>--dc-entry-badge-fg</code> <code>--dc-entry-badge-shape</code></td>
 </tr>
 <tr data-source-range="132:133">
-<td>Specialty wrapper</td>
-<td><code>--spec-accent</code> <code>--spec-mid</code> <code>--spec-dark</code> <code>--spec-band</code> <code>--spec-on-band</code> <code>--spec-chip-bg</code> <code>--spec-chip-fg</code> <code>--spec-chip-edge</code> <code>--dc-skill-tab-shape</code> <code>--dc-skill-body-shape</code> <code>--dc-path-title-shape</code> <code>--dc-path-shell-clip</code> <code>--dc-specialty-intro-title-shape</code> <code>--dc-specialty-intro-clip</code></td>
+<td>treasure</td>
+<td><code>--dc-entry-accent</code> <code>--dc-entry-ink</code> <code>--dc-entry-surface</code> <code>--dc-entry-rail</code> <code>--dc-entry-rule</code> <code>--dc-entry-kind</code> <code>--dc-entry-shape</code> <code>--dc-entry-ornament</code> <code>--dc-entry-orn-inset</code> <code>--dc-entry-orn-bg</code> <code>--dc-entry-orn-border</code> <code>--dc-entry-orn-clip</code> <code>--dc-entry-orn-z</code> <code>--dc-entry-frame</code> <code>--dc-entry-badge-bg</code> <code>--dc-entry-badge-fg</code> <code>--dc-entry-badge-shape</code></td>
 </tr>
 <tr data-source-range="133:134">
-<td>Specialty intro</td>
-<td><code>--dc-specialty-intro-bg</code> <code>--dc-specialty-intro-title-bg</code> <code>--dc-specialty-intro-title-color</code> <code>--dc-specialty-intro-h3-color</code></td>
+<td>vehicle</td>
+<td><code>--dc-entry-accent</code> <code>--dc-entry-ink</code> <code>--dc-entry-surface</code> <code>--dc-entry-rail</code> <code>--dc-entry-rule</code> <code>--dc-entry-kind</code> <code>--dc-entry-shape</code> <code>--dc-entry-ornament</code> <code>--dc-entry-orn-inset</code> <code>--dc-entry-orn-bg</code> <code>--dc-entry-orn-border</code> <code>--dc-entry-orn-clip</code> <code>--dc-entry-orn-z</code> <code>--dc-entry-frame</code> <code>--dc-entry-badge-bg</code> <code>--dc-entry-badge-fg</code> <code>--dc-entry-badge-shape</code></td>
 </tr>
 <tr data-source-range="134:135">
-<td>Title band (path banner, intro title)</td>
-<td><code>--dc-band-rule</code> <code>--dc-band-rule-h</code> <code>--dc-band-tick</code> <code>--dc-band-tick-style</code> <code>--dc-band-tick-w</code> <code>--dc-band-rule-skew</code> <code>--dc-band-rule-bleed</code> <code>--dc-band-facet</code> <code>--dc-band-facet-width</code> <code>--dc-band-facet-clip</code> <code>--dc-band-rim</code> <code>--dc-band-reg</code></td>
+<td>drug</td>
+<td><code>--dc-entry-accent</code> <code>--dc-entry-ink</code> <code>--dc-entry-surface</code> <code>--dc-entry-rail</code> <code>--dc-entry-rule</code> <code>--dc-entry-kind</code> <code>--dc-entry-shape</code> <code>--dc-entry-ornament</code> <code>--dc-entry-orn-inset</code> <code>--dc-entry-orn-bg</code> <code>--dc-entry-orn-border</code> <code>--dc-entry-orn-clip</code> <code>--dc-entry-orn-z</code> <code>--dc-entry-frame</code> <code>--dc-entry-badge-bg</code> <code>--dc-entry-badge-fg</code> <code>--dc-entry-badge-shape</code></td>
 </tr>
 <tr data-source-range="135:136">
-<td>Specialty card</td>
-<td><code>--dc-specialty-card-bg</code> <code>--dc-specialty-card-accent</code> <code>--dc-specialty-card-fg</code> <code>--dc-specialty-card-media-height</code> <code>--dc-specialty-card-media-width</code> <code>--dc-specialty-card-title-align</code> <code>--dc-specialty-card-band-bg</code> <code>--dc-specialty-card-band-fg</code> <code>--dc-specialty-card-band-shape</code> <code>--dc-specialty-card-shell-shape</code> <code>--dc-specialty-card-title-color</code> <code>--dc-specialty-card-media-float</code> <code>--dc-specialty-card-media-margin</code> <code>--dc-specialty-card-media-fit</code> <code>--dc-specialty-card-media-bg</code> <code>--dc-specialty-card-media-wrap</code> <code>--dc-specialty-card-tagline-display</code> <code>--dc-specialty-card-name-size</code> <code>--dc-card-grid-display</code> <code>--dc-card-grid-item-display</code> <code>--dc-card-grid-row</code> <code>--dc-card-grid-gap</code></td>
+<td>program</td>
+<td><code>--dc-entry-accent</code> <code>--dc-entry-ink</code> <code>--dc-entry-surface</code> <code>--dc-entry-rail</code> <code>--dc-entry-rule</code> <code>--dc-entry-kind</code> <code>--dc-entry-shape</code> <code>--dc-entry-ornament</code> <code>--dc-entry-orn-inset</code> <code>--dc-entry-orn-bg</code> <code>--dc-entry-orn-border</code> <code>--dc-entry-orn-clip</code> <code>--dc-entry-orn-z</code> <code>--dc-entry-frame</code> <code>--dc-entry-badge-bg</code> <code>--dc-entry-badge-fg</code> <code>--dc-entry-badge-shape</code></td>
 </tr>
 <tr data-source-range="136:137">
-<td>Learning path</td>
-<td><code>--dc-path-title-bg</code> <code>--dc-path-title-color</code> <code>--dc-path-code-bg</code> <code>--dc-path-code-fg</code> <code>--dc-path-chip-bg</code> <code>--dc-path-chip-fg</code> <code>--dc-path-chip-edge</code> <code>--dc-path-note-rail</code> <code>--dc-path-accent</code> <code>--dc-path-shell-padding-top</code> <code>--dc-path-shell-padding-bottom</code> <code>--dc-arrow-color</code></td>
+<td>field</td>
+<td><code>--dc-field-accent</code> <code>--dc-field-surface</code> <code>--dc-field-fg</code> <code>--dc-field-label-fg</code> <code>--dc-field-edge-width</code> <code>--dc-field-edge-style</code></td>
 </tr>
 <tr data-source-range="137:138">
-<td>Skill card</td>
-<td><code>--dc-card-accent</code> <code>--dc-card-surface</code> <code>--dc-card-tab-bg</code> <code>--dc-card-tab-title-color</code> <code>--dc-card-gap</code> <code>--dc-card-tab-shadow</code> <code>--dc-tier-bg</code> <code>--dc-tier-fg</code> <code>--dc-tier-edge</code></td>
+<td>lede</td>
+<td><code>--dc-intro-bg</code> <code>--dc-intro-accent</code> <code>--dc-intro-color</code> <code>--dc-intro-size</code> <code>--dc-intro-weight</code> <code>--dc-intro-style</code> <code>--dc-intro-rail</code> <code>--dc-intro-ring</code> <code>--dc-intro-shape</code> <code>--dc-intro-ink</code></td>
 </tr>
 <tr data-source-range="138:139">
-<td>AP chip</td>
+<td>tape</td>
+<td><code>--dc-tape-bg</code> <code>--dc-tape-border</code> <code>--dc-tape-color</code> <code>--dc-tape-shape</code></td>
+</tr>
+<tr data-source-range="139:140">
+<td>outcome</td>
+<td><code>--dc-outcomes-surface</code> <code>--dc-outcomes-border</code> <code>--dc-outcomes-inner-border</code> <code>--dc-outcomes-divider</code> <code>--dc-outcomes-label-bg</code> <code>--dc-outcomes-label-color</code> <code>--dc-outcome-key-color</code> <code>--dc-outcome-name-color</code> <code>--dc-outcome-name-opacity</code> <code>--dc-outcome-key-col</code></td>
+</tr>
+<tr data-source-range="140:141">
+<td>ladder</td>
+<td><code>--dc-outcomes-surface</code> <code>--dc-outcomes-border</code> <code>--dc-outcomes-inner-border</code> <code>--dc-outcome-key-color</code></td>
+</tr>
+<tr data-source-range="141:142">
+<td>specialty</td>
+<td><code>--spec-accent</code> <code>--spec-mid</code> <code>--spec-dark</code> <code>--spec-band</code> <code>--spec-on-band</code> <code>--spec-chip-bg</code> <code>--spec-chip-fg</code> <code>--spec-chip-edge</code> <code>--dc-skill-tab-shape</code> <code>--dc-skill-body-shape</code> <code>--dc-path-title-shape</code> <code>--dc-path-shell-clip</code> <code>--dc-specialty-intro-title-shape</code> <code>--dc-specialty-intro-clip</code></td>
+</tr>
+<tr data-source-range="142:143">
+<td>specialty-intro</td>
+<td><code>--dc-specialty-intro-bg</code> <code>--dc-specialty-intro-title-bg</code> <code>--dc-specialty-intro-title-color</code> <code>--dc-specialty-intro-h3-color</code> <code>--dc-band-rule</code> <code>--dc-band-rule-h</code> <code>--dc-band-tick</code> <code>--dc-band-tick-style</code> <code>--dc-band-tick-w</code> <code>--dc-band-rule-skew</code> <code>--dc-band-rule-bleed</code> <code>--dc-band-facet</code> <code>--dc-band-facet-width</code> <code>--dc-band-facet-clip</code> <code>--dc-band-rim</code> <code>--dc-band-reg</code></td>
+</tr>
+<tr data-source-range="143:144">
+<td>specialty-card</td>
+<td><code>--dc-specialty-card-bg</code> <code>--dc-specialty-card-accent</code> <code>--dc-specialty-card-fg</code> <code>--dc-specialty-card-media-height</code> <code>--dc-specialty-card-media-width</code> <code>--dc-specialty-card-title-align</code> <code>--dc-specialty-card-band-bg</code> <code>--dc-specialty-card-band-fg</code> <code>--dc-specialty-card-band-shape</code> <code>--dc-specialty-card-shell-shape</code> <code>--dc-specialty-card-pad-x</code> <code>--dc-specialty-card-title-color</code> <code>--dc-specialty-card-media-float</code> <code>--dc-specialty-card-media-float-even</code> <code>--dc-specialty-card-media-margin</code> <code>--dc-specialty-card-media-margin-even</code> <code>--dc-specialty-card-media-fit</code> <code>--dc-specialty-card-media-bg</code> <code>--dc-specialty-card-media-wrap</code> <code>--dc-specialty-card-tagline-display</code> <code>--dc-specialty-card-name-size</code></td>
+</tr>
+<tr data-source-range="144:145">
+<td>learning-path</td>
+<td><code>--dc-path-title-bg</code> <code>--dc-path-title-color</code> <code>--dc-path-code-bg</code> <code>--dc-path-code-fg</code> <code>--dc-path-chip-bg</code> <code>--dc-path-chip-fg</code> <code>--dc-path-chip-edge</code> <code>--dc-path-note-rail</code> <code>--dc-band-rule</code> <code>--dc-band-rule-h</code> <code>--dc-band-tick</code> <code>--dc-band-tick-style</code> <code>--dc-band-tick-w</code> <code>--dc-band-rule-skew</code> <code>--dc-band-rule-bleed</code> <code>--dc-band-facet</code> <code>--dc-band-facet-width</code> <code>--dc-band-facet-clip</code> <code>--dc-band-rim</code> <code>--dc-band-reg</code> <code>--dc-path-accent</code> <code>--dc-path-shell-padding-top</code> <code>--dc-path-shell-padding-bottom</code> <code>--dc-arrow-color</code></td>
+</tr>
+<tr data-source-range="145:146">
+<td>skill</td>
+<td><code>--dc-card-accent</code> <code>--dc-card-surface</code> <code>--dc-card-tab-bg</code> <code>--dc-card-tab-title-color</code> <code>--dc-bolt</code> <code>--dc-bolt-face</code> <code>--dc-bolt-size</code> <code>--dc-skill-foot-bolt-left</code> <code>--dc-skill-foot-bolt-bottom</code> <code>--dc-card-gap</code> <code>--dc-card-tab-shadow</code> <code>--dc-tier-bg</code> <code>--dc-tier-fg</code> <code>--dc-tier-edge</code> <code>--dc-skill-card-break-inside</code> <code>--dc-card-kicker-bg</code> <code>--dc-card-kicker-fg</code></td>
+</tr>
+<tr data-source-range="146:147">
+<td>ap-chip</td>
 <td><code>--dc-ap-bg</code> <code>--dc-ap-fg</code> <code>--dc-ap-border</code></td>
+</tr>
+<tr data-source-range="147:148">
+<td>roll-the-die</td>
+<td><code>--dc-accent-ink</code></td>
+</tr>
+<tr data-source-range="148:149">
+<td>die-call</td>
+<td><code>--dc-die-call-bg</code> <code>--dc-die-call-fg</code></td>
+</tr>
+<tr data-source-range="149:150">
+<td>page-specialty-catalog</td>
+<td><code>--dc-card-grid-display</code> <code>--dc-card-grid-item-display</code> <code>--dc-card-grid-gap</code> <code>--dc-card-grid-item-span</code> <code>--dc-card-grid-row</code> <code>--dc-card-grid-row-wide</code></td>
+</tr>
+<tr data-source-range="150:151">
+<td>fiction-excerpt</td>
+<td><code>--dc-fiction-bg</code> <code>--dc-fiction-cavity</code> <code>--dc-fiction-title-size</code> <code>--dc-fiction-hole</code> <code>--dc-fiction-shape</code> <code>--dc-fiction-line-height</code> <code>--dc-fiction-art-float</code> <code>--dc-fiction-art-width</code> <code>--dc-fiction-art-outline</code> <code>--dc-fiction-art-shadow</code></td>
+</tr>
+<tr data-source-range="151:152">
+<td>npc-stat</td>
+<td><code>--dc-npc-stat-primary</code> <code>--dc-npc-stat-secondary</code> <code>--dc-npc-stat-label-color</code> <code>--dc-npc-stat-rule</code> <code>--dc-npc-stat-rule-width</code> <code>--dc-npc-stat-break-inside</code></td>
+</tr>
+<tr data-source-range="152:153">
+<td>npc-stat-compact</td>
+<td><code>--dc-npc-stat-primary</code> <code>--dc-npc-stat-secondary</code> <code>--dc-npc-stat-rule</code></td>
+</tr>
+<tr data-source-range="153:154">
+<td>page-chapter-start</td>
+<td><code>--dc-page-title-ink</code> <code>--dc-page-slip-bg</code> <code>--dc-page-slip-ink</code> <code>--dc-page-slip-edge</code> <code>--dc-page-slip-shadow</code> <code>--dc-page-slip-bolt</code> <code>--dc-page-slip-bolt-face</code> <code>--dc-page-slip-bolt-size</code> <code>--dc-page-slip-gap</code> <code>--dc-page-slip-foot</code> <code>--dc-page-sheet-pad</code> <code>--dc-heading-gap</code></td>
+</tr>
+<tr data-source-range="154:155">
+<td>page-credits</td>
+<td><code>--dc-intro-gap</code> <code>--dc-section-gap</code> <code>--dc-section-grow</code> <code>--dc-section-drop</code> <code>--dc-credits-art-height</code></td>
+</tr>
+<tr data-source-range="155:156">
+<td>page-contents</td>
+<td><code>--dc-toc-rail-y</code> <code>--dc-toc-rail-x</code> <code>--dc-toc-shadow</code> <code>--dc-toc-badge</code> <code>--dc-intro-gap</code></td>
+</tr>
+<tr data-source-range="156:157">
+<td>page-intro</td>
+<td><code>--dc-intro-gap</code> <code>--dc-chevron-bg</code> <code>--dc-section-accent</code> <code>--dc-section-drop</code></td>
+</tr>
+<tr data-source-range="157:158">
+<td>chapter-rules</td>
+<td><code>--dc-section-accent</code></td>
+</tr>
+<tr data-source-range="158:159">
+<td>chapter-lore</td>
+<td><code>--dc-section-accent</code> <code>--dc-section-bg</code></td>
+</tr>
+<tr data-source-range="159:160">
+<td>chapter-dm</td>
+<td><code>--dc-section-accent</code></td>
+</tr>
+<tr data-source-range="160:161">
+<td>chapter-gear</td>
+<td><code>--dc-section-accent</code></td>
+</tr>
+<tr data-source-range="161:162">
+<td>chapter-citizen-file</td>
+<td><code>--dc-section-accent</code></td>
+</tr>
+<tr data-source-range="162:163">
+<td>chapter-specialty</td>
+<td><code>--dc-section-accent</code></td>
+</tr>
+<tr data-source-range="163:164">
+<td>chevron</td>
+<td><code>--dc-chevron-bg</code> <code>--dc-chevron-color</code> <code>--dc-chevron-font-size</code></td>
+</tr>
+<tr data-source-range="164:165">
+<td>spray</td>
+<td><code>--dc-spray-bg</code> <code>--dc-spray-color</code> <code>--dc-spray-stencil</code></td>
+</tr>
+<tr data-source-range="165:166">
+<td>logo</td>
+<td><code>--dc-logo-color</code> <code>--dc-logo-outline</code> <code>--dc-logo-outline-width</code> <code>--dc-logo-bolt</code></td>
+</tr>
+<tr data-source-range="166:167">
+<td>classtag</td>
+<td><code>--dc-classtag-color</code></td>
+</tr>
+<tr data-source-range="167:168">
+<td>tag</td>
+<td><code>--dc-tag-bg</code> <code>--dc-tag-fg</code> <code>--dc-tag-border</code></td>
+</tr>
+<tr data-source-range="168:169">
+<td>at-a-glance-card</td>
+<td><code>--dc-at-a-glance-accent</code> <code>--dc-at-a-glance-value</code></td>
+</tr>
+<tr data-source-range="169:170">
+<td>avoid-split</td>
+<td><code>--dc-section-break-inside</code> <code>--dc-section-edge</code> <code>--dc-npc-stat-break-inside</code> <code>--dc-skill-card-break-inside</code> <code>--dc-faction-break-inside</code></td>
+</tr>
+<tr data-source-range="170:171">
+<td>snug</td>
+<td><code>--dc-flow-gap</code> <code>--dc-td-pad-y</code> <code>--dc-th-pad-y</code></td>
+</tr>
+<tr data-source-range="171:172">
+<td>column-rule</td>
+<td><code>--gp-column-rule</code></td>
+</tr>
+<tr data-source-range="172:173">
+<td>paste-up-width</td>
+<td><code>--dc-pu-row-cols</code> <code>--dc-pu-pair-gap</code></td>
+</tr>
+<tr data-source-range="173:174">
+<td>paste-up-continuation</td>
+<td><code>--dc-pu-band</code></td>
+</tr>
+<tr data-source-range="174:175">
+<td>section-panel</td>
+<td><code>--dc-section-bg</code> <code>--dc-section-accent</code> <code>--dc-section-surface</code> <code>--dc-section-shadow</code> <code>--dc-section-clip</code> <code>--dc-section-cut-tl</code> <code>--dc-section-cut-br</code> <code>--dc-section-cut-bl</code> <code>--dc-section-rail</code> <code>--dc-section-gap</code> <code>--dc-section-edge</code> <code>--dc-section-break-inside</code> <code>--dc-section-measure</code> <code>--dc-section-pad-top</code> <code>--dc-section-pad-right</code> <code>--dc-section-pad-bottom</code> <code>--dc-section-pad-left</code> <code>--dc-section-bar-mix</code> <code>--dc-section-bar-tone</code> <code>--dc-section-bar-fg</code> <code>--dc-section-bar-rule</code> <code>--dc-section-bar-rule-sub</code> <code>--dc-section-flag</code> <code>--dc-section-shadow-y</code> <code>--dc-section-ink-mix</code> <code>--dc-section-ink-tone</code> <code>--dc-section-top</code></td>
+</tr>
+<tr data-source-range="175:176">
+<td>section-catalog</td>
+<td><code>--dc-entry-surface</code> <code>--dc-entry-rail</code> <code>--dc-entry-rule</code> <code>--dc-catalog-break-inside</code></td>
+</tr>
+<tr data-source-range="176:177">
+<td>section-weapons</td>
+<td><code>--dc-section-accent</code> <code>--dc-section-bar-mix</code> <code>--dc-section-bar-fg</code> <code>--dc-section-tab</code> <code>--dc-section-tab-bg</code></td>
+</tr>
+<tr data-source-range="177:178">
+<td>section-explosives</td>
+<td><code>--dc-section-accent</code> <code>--dc-section-bar-mix</code> <code>--dc-section-bar-fg</code> <code>--dc-section-tab</code> <code>--dc-section-tab-bg</code></td>
+</tr>
+<tr data-source-range="178:179">
+<td>section-armor</td>
+<td><code>--dc-section-accent</code> <code>--dc-section-bar-mix</code> <code>--dc-section-bar-fg</code> <code>--dc-section-tab</code> <code>--dc-section-tab-bg</code></td>
+</tr>
+<tr data-source-range="179:180">
+<td>section-flat</td>
+<td><code>--dc-section-bg</code> <code>--dc-section-accent</code> <code>--dc-section-drop</code> <code>--dc-section-gap</code> <code>--dc-section-grow</code> <code>--dc-section-pad-top</code> <code>--dc-section-pad-right</code> <code>--dc-section-pad-bottom</code> <code>--dc-section-pad-left</code></td>
+</tr>
+<tr data-source-range="180:181">
+<td>section-reference</td>
+<td><code>--dc-section-accent</code> <code>--dc-section-bg</code> <code>--dc-section-clip</code> <code>--dc-section-rail</code> <code>--dc-section-pad-top</code> <code>--dc-section-pad-bottom</code> <code>--dc-section-pad-left</code> <code>--dc-section-pad-right</code></td>
+</tr>
+<tr data-source-range="181:182">
+<td>section-challenge</td>
+<td><code>--dc-section-accent</code> <code>--dc-section-bar-tone</code> <code>--dc-section-bar-fg</code> <code>--dc-section-bar-rule</code> <code>--dc-section-bar-rule-sub</code> <code>--dc-section-rail</code> <code>--dc-section-flag</code></td>
+</tr>
+<tr data-source-range="182:183">
+<td>section-lore</td>
+<td><code>--dc-section-accent</code> <code>--dc-section-bg</code> <code>--dc-section-clip</code> <code>--dc-section-rail</code></td>
+</tr>
+<tr data-source-range="183:184">
+<td>section-district</td>
+<td><code>--dc-neon</code> <code>--dc-neon-core</code></td>
+</tr>
+<tr data-source-range="184:185">
+<td>section-dm</td>
+<td><code>--dc-section-accent</code> <code>--dc-section-top</code> <code>--dc-dm-sign</code></td>
+</tr>
+<tr data-source-range="185:186">
+<td>section-choose</td>
+<td><code>--dc-section-bg</code> <code>--dc-section-accent</code> <code>--dc-section-tab</code> <code>--dc-section-tab-bg</code> <code>--dc-section-tab-fg</code></td>
+</tr>
+<tr data-source-range="186:187">
+<td>faction</td>
+<td><code>--dc-faction-accent</code> <code>--dc-faction-badge-fg</code> <code>--dc-faction-break-inside</code> <code>--dc-faction-shape</code> <code>--dc-faction-surface</code> <code>--dc-faction-band</code> <code>--dc-faction-band-height</code> <code>--dc-faction-pad-bottom</code> <code>--dc-faction-badge-shape</code> <code>--dc-faction-title</code> <code>--dc-faction-title-bg</code> <code>--dc-faction-title-pad</code></td>
+</tr>
+<tr data-source-range="187:188">
+<td>stat-strip</td>
+<td><code>--dc-stat-strip-accent</code> <code>--dc-stat-strip-value</code></td>
 </tr>
 </tbody>
 </table>
-<p>The brand tokens — <code>--crimson</code>, <code>--orange</code>, <code>--rust</code>, <code>--amber</code>, <code>--blood</code>, <code>--hud-blue</code>, <code>--hud-magenta</code>, <code>--paper-cream</code>, <code>--paper-aged</code>, <code>--ink</code>, <code>--ink-smoke</code>, <code>--bg</code>, and the <code>--font-*</code> family — are in <a href="#ch-palette" data-gp-source-token="[Color](#ch-palette)" data-gp-source-occurrence="0">Color</a> and <a href="#ch-typography" data-gp-source-token="[Typography](#ch-typography)" data-gp-source-occurrence="0">Typography</a>. The machine-readable catalog of every component, with the DOM it emits and the sheet that owns it, is the package’s <code>components.yaml</code>.</p>
 </div></div>"
 `;
 

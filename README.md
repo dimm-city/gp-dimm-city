@@ -49,8 +49,8 @@ validation guide shows how to turn a kind of finding off in `checks:`
 ## What you get
 
 Pick by what you are writing. Every row is a marker (or a word on one) that the
-package renders and prints; `docs/macros.md` is the full inventory and
-`components.yaml` the catalog.
+package renders and prints; `components.yaml` is the full inventory (the
+design guide's Reference chapter lists it).
 
 | I am writing… | Use |
 |---|---|
@@ -105,8 +105,7 @@ Also in the box:
   `@card`, `@procedure`, `@lede`, `@toc`, GFM alerts
   (`> [!NOTE]`, `[!WARNING]`, `[!DM]`, `[!VIBE]`, `[!ORIGIN]`, `[!VISIT]`,
   `[!FLAVOR]`, `[!PULLQUOTE]`), and the automatic `ROLL THE DIE!`
-  chip. `docs/components-and-palette-reference.md` maps each to the classes it
-  emits.
+  chip. `components.yaml` maps each to the classes it emits.
 - **Seventeen stylesheets** under `styles/`, listed in `package.json` in
   cascade order: fonts and the layer statement, the palette and identity
   tokens, the element baseline, nine component sheets, page templates,

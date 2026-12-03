@@ -70,6 +70,7 @@
     "test": "bun test",
     "test:update-snapshot": "bun test --update-snapshots",
     "book-diff": "bun scripts/book-diff.mjs",
+    "reference": "bun scripts/reference.mjs",
     "pack:check": "npm pack --dry-run"
   },
   "devDependencies": {

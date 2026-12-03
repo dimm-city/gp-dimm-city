@@ -1085,7 +1085,7 @@ components:
     recipe: "## Title {.dc-pu-bill}  /  ## Title {.dc-pu-bill .dc-pu-bill-mid}  (the first heading of a paste-up sheet)"
     emits: h2.dc-pu-bill
     css: styles/components/paste-up.css
-    notes: "One bill per section that opens a spread or a sub-system (constitution §IV): the full width of the sheet, a yellow foot rule, a hard shadow. The two display steps outside the type scale besides §VI's. A bill that would wrap is set up to 15% smaller (--fs-fit) when that keeps it on one line, else it wraps at its size (dc-core.css, .dc-fit; the same on a Dream Master's booth)."
+    notes: "One bill per section that opens a spread or a sub-system (paste-up wall, design guide chapter 6): the full width of the sheet, a yellow foot rule, a hard shadow. The two display steps outside the type scale besides the pull quote's mark and the guide's Part title. A bill that would wrap is set up to 15% smaller (--fs-fit) when that keeps it on one line, else it wraps at its size (dc-core.css, .dc-fit; the same on a Dream Master's booth)."
 
   - name: paste-up-tag
     status: live
@@ -1105,7 +1105,7 @@ components:
     recipe: "![Caption](x.png){.dc-pu-plate}  /  {.dc-pu-plate .gp-size-30} (core's size classes set its width)"
     emits: img.dc-pu-plate
     css: styles/components/images.css
-    notes: "For a self-contained picture between sheets where a page would leave about a quarter or more bare (constitution §IV): opaque, never translucent, one per page. 40% of the column unless core's `.gp-size-NN` is on the image."
+    notes: "For a self-contained picture between sheets where a page would leave about a quarter or more bare: opaque, never translucent, one per page. 40% of the column unless core's `.gp-size-NN` is on the image."
 
   - name: paste-up-cutout
     status: live
@@ -1115,7 +1115,7 @@ components:
     recipe: "![Caption](x.png){.dc-pu-cutout}"
     emits: img.dc-pu-cutout
     css: styles/components/images.css
-    notes: "Transparent art set as an object pinned to the wall, 55% wide and tilted 5deg. Give it a hard shadow or a die-cut outline in the art (constitution §IV: never a bare cut-out with no shadow)."
+    notes: "Transparent art set as an object pinned to the wall, 55% wide and tilted 5deg. Give it a hard shadow or a die-cut outline in the art (never a bare cut-out with no shadow)."
 
   - name: heading-look
     status: live
@@ -1167,7 +1167,7 @@ components:
     css: [styles/components/section.css, styles/dc-component-defaults.css]
     tokens: [--dc-section-bg, --dc-section-accent, --dc-section-surface, --dc-section-shadow, --dc-section-clip, --dc-section-cut-tl, --dc-section-cut-br, --dc-section-cut-bl, --dc-section-rail, --dc-section-gap, --dc-section-edge, --dc-section-break-inside, --dc-section-measure, --dc-section-pad-top, --dc-section-pad-right, --dc-section-pad-bottom, --dc-section-pad-left, --dc-section-bar-mix, --dc-section-bar-tone, --dc-section-bar-fg, --dc-section-bar-rule, --dc-section-bar-rule-sub, --dc-section-flag, --dc-section-shadow-y, --dc-section-ink-mix, --dc-section-ink-tone, --dc-section-top]
     breaks: "a sheet is kept whole (--dc-section-break-inside: avoid); split a section that must run on in markup, the second part `.dc-pu-cont`"
-    notes: "A sheet pasted flat on the wall (paste-up.css; constitution §IV): a band of wall above and below white paper with the accent rail and one hard shadow, the first ## or ### a tag tilted -1deg over the paper's top edge (its fill, text and under-rule are the --dc-section-bar-* tokens, which each kind sets), and a closing bold line a yellow sticker across its foot. The kinds reference, lore, dm and catalog are the same sheet with their own bar and accent. A creature (npc), the walkthrough and the choose sections are panels that keep their own card look."
+    notes: "A sheet pasted flat on the wall (paste-up.css): a band of wall above and below white paper with the accent rail and one hard shadow, the first ## or ### a tag tilted -1deg over the paper's top edge (its fill, text and under-rule are the --dc-section-bar-* tokens, which each kind sets), and a closing bold line a yellow sticker across its foot. The kinds reference, lore, dm and catalog are the same sheet with their own bar and accent. A creature (npc), the walkthrough and the choose sections are panels that keep their own card look."
 
 
   - name: street-line
@@ -1344,7 +1344,7 @@ components:
   - name: skill-card-continuation-marker
     status: unimplemented
     origin: plugin
-    recipe: "(described in docs/components-and-palette-reference.md as automatic ▸ / ◂ markers on split skill cards)"
+    recipe: "(automatic ▸ / ◂ markers on split skill cards)"
     emits: [.dc-card-cont-marker, .dc-card-fwd-marker]
     notes: "Nothing ever emitted these; they needed a runtime script hook gutterpress does not have (cards.css comment, removed 2026-07-25). The docs describing them are stale."
 

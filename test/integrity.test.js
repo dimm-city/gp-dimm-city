@@ -4,7 +4,7 @@
 //      styled somewhere, or is a known, explained hook.
 //   2. No undeclared custom properties: every `var(--x)` read has a
 //      declaration, and every token the docs name exists.
-//   3. File contracts from docs/css-architecture.md and the sheets' headers.
+//   3. File contracts from docs/css.md and the sheets' headers.
 //
 // The CSS is parsed with postcss (selectors and declarations), never grepped.
 // The design guide checks always run; the Field Guide (a sibling repo) is
@@ -18,6 +18,7 @@ import postcss from "postcss";
 import { createMarkdownRenderer } from "gutterpress/render";
 
 import plugin, { markers } from "../plugin.js";
+import { reference, OUT as REFERENCE } from "../scripts/reference.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8");
@@ -192,12 +193,12 @@ describe("custom properties", () => {
     expect(undeclaredReads([...PKG, ...FG_SHEETS]).filter((m) => m.startsWith("field-guide/"))).toEqual([]);
   });
 
-  test("every --token named in backticks in docs/components-and-palette-reference.md is declared in the package", () => {
+  test("every --token components.yaml lists is declared in the package", () => {
     const declared = new Set(declarations(PKG).map((d) => d.prop));
-    const named = new Set([...read("docs/components-and-palette-reference.md").matchAll(/`(--[a-z][\w-]*)`/g)].map((m) => m[1]));
+    const named = new Set(Bun.YAML.parse(read("components.yaml")).components.flatMap((e) => e.tokens ?? []));
     expect(named.size).toBeGreaterThan(50);
     const phantom = [...named].filter((t) => !declared.has(t) && !t.startsWith("--gp-"));
-    expect(phantom, "docs/components-and-palette-reference.md names tokens no package sheet declares").toEqual([]);
+    expect(phantom, "components.yaml names tokens no package sheet declares").toEqual([]);
   });
 });
 
@@ -206,7 +207,7 @@ const COMPONENT_SHEETS = PKG.filter((s) => s.label.startsWith("styles/components
 const TOKEN_SHEETS = ["styles/dc-palette.css", "styles/dc-identity.css", "styles/dc-component-defaults.css"];
 
 describe("file contracts", () => {
-  // css-architecture.md, dc.components: "MUST NOT contain … `@page` declarations,
+  // docs/css.md, dc.components: "MUST NOT contain … `@page` declarations,
   // `div.chapter` scaffolding". callouts.css's header adds "element selectors scoped
   // to page/chapter context classes". No exceptions: page/chapter styling lives in
   // page-templates.css, page-rules.css or the book's sheet.
@@ -253,7 +254,7 @@ describe("file contracts", () => {
     expect([...plates].sort((a, b) => a - b)).toEqual(["2", "4", "6", "7", "10", "11", "14"]);
   });
 
-  // Columns (css-architecture.md, "Column ownership"): this package owns NO column
+  // Columns (docs/css.md, "No column layout"): this package owns NO column
   // layout. `@columns N` is core's, and so are the count, the gap, the rule and the
   // fill. The package sets the two author hooks (`--gp-column-gap`, `--gp-column-rule`)
   // once at :root. The grids inside one component (`.dc-stat-grid`, `.dc-steps`,
@@ -298,7 +299,7 @@ describe("file contracts", () => {
     expect(rules.map((x) => `${x.label} ${x.sels.join(",")}`), "--gp-column-rule").toEqual(["styles/page-templates.css .dc-column-rule"]);
   });
 
-  // dc#34 (callouts.css TOKEN CONVENTION) + css-architecture.md "Tokens flow downward only":
+  // dc#34 (callouts.css TOKEN CONVENTION) + docs/css.md "Tokens flow down":
   //   - `:root` custom properties are declared ONLY by the three dc.tokens sheets;
   //   - a component's BASE rule (a lone `.dc-x`) never declares a public `--dc-*` token;
   //     variants (`.dc-x.free`, `.dc-specialty.augmerc .dc-x`) and ancestors may;
@@ -311,7 +312,7 @@ describe("file contracts", () => {
         if (d.parent.selectors?.some((x) => x.trim() === ":root" || x.trim() === "html")) bad.push(`${s.label}: ${d.parent.selector} { ${d.prop} }`);
       });
     }
-    expect(bad, "declare it in dc-palette / dc-identity / dc-component-defaults (css-architecture.md, 'Tokens flow downward only')").toEqual([]);
+    expect(bad, "declare it in dc-palette / dc-identity / dc-component-defaults (docs/css.md, 'Tokens flow down')").toEqual([]);
   });
 
   test("a component's base rule never declares its own public --dc-* token (dc#34)", () => {
@@ -411,6 +412,10 @@ describe("component catalog", () => {
       else if (/\n/.test(d.trim()) || d.length > 160) bad.push(`${e.name}: description is not one short line`);
     }
     expect(bad).toEqual([]);
+  });
+
+  test("the design guide's reference chapter is written from this catalog (bun run reference)", () => {
+    expect(readFileSync(REFERENCE, "utf8")).toBe(reference());
   });
 
   test("every live entry maps to something declared, and to a class a stylesheet styles", () => {

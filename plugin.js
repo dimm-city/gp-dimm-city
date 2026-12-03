@@ -8,7 +8,7 @@
  * parses, nests, closes and source-maps those markers, and this file names their
  * element, classes and variants. The core rules registered in `dimmCityPlugin`
  * rewrite what sits between the open and close token of the ones that need more,
- * and each marker's `validate` checks its structure. docs/macros.md documents
+ * and each marker's `validate` checks its structure. components.yaml lists
  * every marker.
  *
  * Rules with no marker, which read unmarked markdown: `> [!TYPE]` alerts, the

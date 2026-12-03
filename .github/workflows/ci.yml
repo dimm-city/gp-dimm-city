@@ -33,7 +33,7 @@ jobs:
       # scripts/measure-palette-crpc1.py --check runs a swatch of every palette
       # token through Ghostscript's pdfwrite with the CGATS21_CRPC1 profile, as
       # `gutterpress build --format pdfx` does, and fails when a CMYK figure
-      # written in a token comment, constitution §V, the palette chapter or
+      # written in a token comment, the palette chapter or
       # docs/print-colour-audit-measurements.md is not the build's. python3-pil
       # is Ubuntu's Pillow, built with LittleCMS, which prints each colour back
       # to sRGB for the doc's "printed" column.

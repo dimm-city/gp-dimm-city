@@ -2,7 +2,7 @@
    DC-NATIVE.CSS — engine-specific page chrome
    =============================================================================
    The last entry in package.json `gutterpress.styles` and unlayered, so it
-   beats every `dc.*` sublayer (docs/css-architecture.md).
+   beats every `dc.*` sublayer (docs/css.md).
 
    Mechanics:
    - ONE `@page { background }` rule paints the brick wall across the whole

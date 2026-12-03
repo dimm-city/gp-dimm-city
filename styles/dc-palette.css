@@ -23,7 +23,7 @@
      (see docs/print-transparency-inventory.md). */
   --shadow-ink: color-mix(in srgb, var(--ink) 28%, transparent);
   /* Depth (PDF/X preserve-text keeps text live over soft effects; see
-     docs/constitution.md §II "Depth"). Anything hung on the wall casts two
+     docs/css.md, "The look"). Anything hung on the wall casts two
      shadows: the hard contact edge (--shadow-ink, offset, no blur) that pins it
      like a poster, and a soft ambient lift under it. The lift is pulled in
      (negative spread), so it never shows past a clipped corner and only its

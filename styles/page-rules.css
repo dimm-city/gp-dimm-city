@@ -238,7 +238,7 @@
 :where(.chapter.dc-chapter-gear)      > .page { page: dc-chip-indigo; }
 
 /* ---------------------------------------------------------------------------
-   Front matter — no folio, no chapter chip. Constitution: front matter is
+   Front matter — no folio, no chapter chip. Front matter is
    unnumbered. (dc-native.css additionally zeroes this template's side
    and bottom margins for the full-bleed masthead composite.)
    --------------------------------------------------------------------------- */

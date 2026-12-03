@@ -69,7 +69,7 @@ would import (it imports nothing, keep it that way), and it does not watch
 3. Watch the gallery specimen update.
 
 Rules worth knowing before you write CSS (the long form is
-[css-architecture.md](./css-architecture.md)):
+[css.md](./css.md)):
 
 - Every class and custom property is `dc-` prefixed. `gp-` belongs to
   Gutterpress core; the stylesheets may *read* a short allow-list of core hooks

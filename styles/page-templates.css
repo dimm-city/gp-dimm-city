@@ -734,7 +734,7 @@ li > p {
 }
 
 /* ── CHAPTER OPENER TITLE ─────────────────────────────────────────────────
-   The chapter's `#` title is a bill pasted on the wall (constitution §IV):
+   The chapter's `#` title is a bill pasted on the wall:
    tilted, over whatever it overlaps. It pivots on its top edge: about its
    centre, its top-left corner swung 2px past the content box and the page
    clipped the banner there to a flat edge. A logo plate (chrome.css: a `#`
