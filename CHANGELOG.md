@@ -11,6 +11,9 @@ Staged on `release/1.10.6`; not yet published.
 
 ### Changed
 
+- **Needs Gutterpress 0.11.26 or later** (was 0.11.22), in `engines.gutterpress`
+  and the README. The package is 67 MB with its 300 DPI walls, and Gutterpress
+  before 0.11.26 refuses an npm plugin over 50 MB.
 - **One inventory.** `components.yaml` is the list of what an author can write. The
   design guide's Reference chapter is written from it (`bun run reference`; a test
   fails while the two differ). `docs/macros.md` and
