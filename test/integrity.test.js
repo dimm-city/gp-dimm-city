@@ -338,23 +338,17 @@ describe("file contracts", () => {
 // components.yaml is the record of what an author can write. It has to name
 // every marker plugin.js declares, every variant word on `section`, `page`,
 // `chapter` and `gear`, and the two modifiers, and each needs a snippet for the desktop's
-// picker. Retired items stay in it as tombstones that name their replacement.
+// picker. A removed component leaves the catalog; the CHANGELOG names its replacement.
 describe("component catalog", () => {
   const catalog = Bun.YAML.parse(read("components.yaml")).components;
   const snippetFiles = readdirSync(path.join(ROOT, "snippets")).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, ""));
   const asList = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
-  const entryFor = (spelling) => catalog.find((e) => e.status !== "retired" && asList(e.markers).includes(spelling));
+  const entryFor = (spelling) => catalog.find((e) => asList(e.markers).includes(spelling));
   const WORD_MARKERS = ["section", "page", "chapter"]; // declared as variant words only
   const ENTRY_KINDS = Object.keys(markers.gear.variants); // `@gear` is itself a marker, and so is each kind word on it
   // The classes an author writes to change a box: each is offered as a completion, so each needs an entry.
   const REQUIRED_MODIFIERS = ["dc-avoid-split", "dc-snug", "dc-chevron", "dc-h3", "dc-h4", "dc-h5", "dc-h6", "dc-flush", "dc-sidebar"];
   const modifiersOf = (entry) => asList(entry.modifier);
-  const REQUIRED_RETIRED = ["tabbed", "plain", "section-allow-split", "column-panel", "chapter-opener", "sidebar-inset"];
-  /** Classes a retired entry mentions that stay styled because a live component uses them. */
-  const SHARED_CLASSES = {
-    "dc-sub-header": "the skill card's sub-header",
-    "dc-sidebar": "the float placement stays (see sidebar-float); only the @sidebar marker is retired",
-  };
   const styled = definedClasses(PKG);
   const classesOf = (entry) => [...new Set(asList(entry.emits).flatMap((e) => [...String(e).matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1])))];
 
@@ -428,23 +422,6 @@ describe("component catalog", () => {
       if (!cls.some((c) => styled.has(c))) bad.push(`${e.name}: none of its classes (${cls.join(", ") || "none listed"}) is styled by any sheet`);
       if (!asList(e.css).length) bad.push(`${e.name}: names no css file`);
     }
-    expect(bad).toEqual([]);
-  });
-
-  test("retired entries: spellings are gone from plugin.js, classes from the sheets, and the replacement is named", () => {
-    const bad = [];
-    for (const e of catalog.filter((x) => x.status === "retired")) {
-      for (const s of asList(e.markers)) if (declared.includes(s)) bad.push(`${e.name}: ${s} is retired but plugin.js still declares it`);
-      const alive = classesOf(e).filter((c) => c.startsWith("dc-") && styled.has(c) && !(c in SHARED_CLASSES));
-      if (alive.length) bad.push(`${e.name}: retired but ${alive.map((c) => "." + c).join(", ")} is still styled`);
-    }
-    for (const name of REQUIRED_RETIRED) {
-      const e = catalog.find((x) => x.name === name);
-      if (!e) bad.push(`${name}: missing from components.yaml`);
-      else if (e.status !== "retired") bad.push(`${name}: should be status: retired`);
-      else if (!e.replaced_by) bad.push(`${name}: retired without \`replaced_by\``);
-    }
-    for (const e of catalog.filter((x) => asList(x.markers).length && x.status === "retired" && !x.replaced_by)) bad.push(`${e.name}: retired marker without \`replaced_by\``);
     expect(bad).toEqual([]);
   });
 });

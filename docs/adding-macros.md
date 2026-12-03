@@ -156,9 +156,8 @@ Words: `@section panel | flat | reference | lore | dm | choose | npc | fiction |
 >
 > **Retired in 1.6.0 and earlier:** `@tabbed`, `@column-panel`, `@sidebar inset`,
 > `@section .dc-plain`, `.dc-allow-split` (sections and skill cards), `@sidebar`,
-> `@sidebar-box`, `@glossary`, `@section aside` and `@block codex`. `docs/macros.md` names
-> the replacement for each; `components.yaml` keeps a `status: retired` entry,
-> and the catalog test fails if the entry goes missing or the marker comes back.
+> `@sidebar-box`, `@glossary`, `@section aside` and `@block codex`. The CHANGELOG
+> (1.10.6, Removed) names the replacement for each.
 
 ## Blank-line habit for markers
 

@@ -38,6 +38,22 @@ Staged on `release/1.10.6`; not yet published.
   `scripts/` (`python3 scripts/draw-walls.py stone-rubble circuit moss techlab
   bazaar`), but `scripts/wall-tiles.py` writes CSS only for the shipped ones.
   A book that names a retired wall falls back to the brick; move it to 2, 4 or 6.
+- **Retired entries in `components.yaml`.** The catalog lists only what an author can
+  write; the 41 tombstones, and the `replaced_by` field, are gone. None of these
+  spellings has worked since the release that retired it. What to write instead:
+  - `@tabbed`, `@section .dc-tabbed`, `@class-entry`: `@section panel`.
+    `@column-panel`: `@section panel` with the body in `@columns 2`.
+  - `@section .dc-plain`: `@section`. `@section aside`, `@sidebar inset`: `@callout`.
+  - `@sidebar`: `@callout note .dc-sidebar`. `@sidebar-box`, `@glossary`: `@definition`.
+  - `@block codex`: `@section reference`, or `@block panel` inside a section.
+  - `.dc-allow-split`: nothing; sections and skill cards split by default
+    (`.dc-avoid-split` keeps one whole).
+  - `@chapter-opener`, and `@chapter C.01` then `@page intro`: `@page chapter-start`.
+  - `@row`, `@row-wide`, `@row-narrow`: a width on each sheet (`.dc-half` twice, or
+    `.dc-narrow` with `.dc-wide`).
+  - `@augment`, `@treasure`, `@vehicle`, `@drug`: `@gear augment` (and so on).
+    `@callout gear`, `> [!GEAR]`: `@field specs`.
+  - `@options-table`: a pipe table. `@tape`: `<div class="dc-tape">Label</div>`.
 
 ## [1.10.5] - 2026-11-24
 
