@@ -27,7 +27,7 @@ jobs:
       # every url() asset, every font and every licence file.
       # test/design-guide.test.js renders every chapter of design-guide/
       # through gutterpress's pipeline with the working-copy plugin and
-      # compares it to the committed snapshot.
+      # checks that it renders cleanly and closes every element it opens.
       - run: bun test
 
       # scripts/measure-palette-crpc1.py --check runs a swatch of every palette
