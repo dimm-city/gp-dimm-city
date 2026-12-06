@@ -5,9 +5,7 @@ All notable changes to gp-dimm-city are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The release workflow refuses to
 cut a version that has no `## [X.Y.Z]` heading below.
 
-## [1.10.6] - Unreleased
-
-Staged on `release/1.10.6`; not yet published.
+## [1.10.6] - 2026-12-06
 
 ### Changed
 
