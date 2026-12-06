@@ -5,11 +5,10 @@
 //   - the manifest loads the package from this repository (`../`), never a
 //     published pin — otherwise the guide would be testing npm, not the diff;
 //   - every chapter renders without a layout warning or an unrendered marker;
+//   - every chapter closes every element it opens;
 //   - every macro and alert type the plugin handles is demonstrated somewhere
-//     in the guide, so a new macro cannot ship undocumented;
-//   - each chapter's rendered HTML is snapshotted. A change to the plugin's
-//     output fails here until the snapshot is updated ON PURPOSE
-//     (`bun run test:update-snapshot`) and the diff reviewed with the code.
+//     in the guide, so a new macro cannot ship undocumented.
+// What each component writes is asserted in plugin.test.js.
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -28,16 +27,37 @@ const manifest = read("manifest.yaml").replace(/^[ \t]*#.*\n/gm, "");
 /** The chapters, in manifest order — the only `.md` entries in the manifest. */
 const chapters = [...manifest.matchAll(/^\s*-\s*(\S+\.md)\s*$/gm)].map((m) => m[1]);
 
+/** The finding codes the manifest's `checks:` turns off (raw_html: its specimen stages are HTML). */
+const checksOff = new Set(
+  [...(manifest.match(/^checks:\n((?:[ \t]+.*\n?)+)/m)?.[1] ?? "").matchAll(/^\s*([\w.-]+):\s*off\s*$/gm)].map((m) => m[1]),
+);
+
+/**
+ * Render a chapter and keep the warnings Gutterpress would report for this
+ * book: a finding whose code the manifest turns off is dropped, as the check
+ * runner drops it, and an info note (`flush_art`) is not a warning.
+ */
 function render(rel) {
-  // the guide's own manifest turns the raw-HTML warning off (its specimen stages are HTML)
-  const md = createMarkdownRenderer([{ name: "gp-dimm-city", plugin, options: { rawHtml: "off" }, markers }]);
+  const md = createMarkdownRenderer([{ name: "gp-dimm-city", plugin, options: {}, markers }]);
   const env = {};
   const html = md.render(read(rel), env);
-  return { html, warnings: env.layoutWarnings ?? [] };
+  const warnings = (env.layoutWarnings ?? []).filter((w) => !checksOff.has(w.type) && (w.severity ?? "warning") !== "info");
+  return { html, warnings };
 }
 
-/** Core stamps every block with its source line; strip that so a prose edit above a specimen does not churn the snapshot. */
-const stripSourceLines = (html) => html.replace(/ data-source-range="[^"]*" data-source-line="[^"]*"/g, "");
+const VOID = new Set(["area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+
+/** The first element the HTML leaves unclosed or closes out of order, or null. */
+function unbalanced(html) {
+  const open = [];
+  for (const [, close, name, selfClosing] of html.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<(\/?)([a-zA-Z][\w-]*)\b[^>]*?(\/?)>/g)) {
+    const tag = name.toLowerCase();
+    if (VOID.has(tag) || selfClosing) continue;
+    if (!close) open.push(tag);
+    else if (open.pop() !== tag) return `</${tag}> closes ${open.length ? "out of order" : "nothing"}`;
+  }
+  return open.length ? `<${open.at(-1)}> is never closed` : null;
+}
 
 describe("the manifest", () => {
   test("loads the package from this repository, not a published version", () => {
@@ -60,6 +80,10 @@ describe("every chapter", () => {
       expect(warnings).toEqual([]);
       // A marker the plugin did not consume is left as a paragraph of text.
       expect(html.match(/<p[^>]*>@[a-z-]+/g) ?? []).toEqual([]);
+    });
+
+    test(`${rel} closes every element it opens`, () => {
+      expect(unbalanced(render(rel).html)).toBeNull();
     });
 
     test(`${rel} references only local images that exist`, () => {
@@ -97,12 +121,4 @@ describe("coverage", () => {
     const missing = types.filter((t) => !source.includes(`[!${t}]`));
     expect(missing).toEqual([]);
   });
-});
-
-describe("rendered output", () => {
-  for (const rel of chapters) {
-    test(`${rel} matches its snapshot`, () => {
-      expect(stripSourceLines(render(rel).html)).toMatchSnapshot();
-    });
-  }
 });

@@ -2,8 +2,8 @@
 // behavioural edge cases that earned a regression test (table pass-through,
 // ROLL THE DIE! boundaries, alert ordering, inline formatting,
 // outcome tables, @continue before core's layout transform, @card
-// footers). The whole-document regression check is design-guide.test.js,
-// which snapshots every chapter of the design guide.
+// footers). The whole-document check is design-guide.test.js, which renders
+// every chapter of the design guide.
 //
 // `gutterpress/render` is a devDependency used here to run the plugin inside
 // core's own markdown pipeline (core markers such as @section/@page/@chapter
@@ -173,7 +173,7 @@ describe("behaviour carried from the book repo", () => {
 
     expect(countRolls(html)).toBe(2);
     expect(html).toMatch(
-      /<div class="dc-alert dc-note"><span class="dc-alert-label">Note<\/span>[\s\S]*<strong><span class="dc-roll-the-die">ROLL THE DIE!<\/span><\/strong> and <code>ROLL THE DIE!<\/code>/,
+      /<div class="dc-alert dc-note">\n<span class="dc-alert-label">Note<\/span>[\s\S]*<strong><span class="dc-roll-the-die">ROLL THE DIE!<\/span><\/strong> and <code>ROLL THE DIE!<\/code>/,
     );
     expect(html).toMatch(/<blockquote>[\s\S]*<em>Ordinary<\/em> <span class="dc-roll-the-die">ROLL THE DIE!<\/span>[\s\S]*<\/blockquote>/);
   });
@@ -278,9 +278,9 @@ describe("titled alerts", () => {
 
   test("text after the marker, with a body under it, is the label", () => {
     expect(render("> [!NOTE] Escaping A Grapple\n> If you want to.")).toBe(
-      '<div class="dc-alert dc-note"><span class="dc-alert-label">Escaping A Grapple</span>\n<p>If you want to.</p>\n</div>\n');
+      '<div class="dc-alert dc-note">\n<span class="dc-alert-label">Escaping A Grapple</span>\n<p>If you want to.</p>\n</div>\n');
     expect(render("> [!VIBE] Neon *rain*\n> Wet streets.")).toBe(
-      '<div class="dc-alert dc-vibe-callout"><span class="dc-alert-label">Neon <em>rain</em></span>\n<p>Wet streets.</p>\n</div>\n');
+      '<div class="dc-alert dc-vibe-callout">\n<span class="dc-alert-label">Neon <em>rain</em></span>\n<p>Wet streets.</p>\n</div>\n');
   });
 
   test("a one-line first paragraph is body text whatever follows it", () => {
@@ -308,7 +308,7 @@ describe("titled alerts", () => {
 // the first paragraph of an alert reads like any other paragraph.
 describe("alert bodies keep the typographer", () => {
   const md = createMarkdown({ typographer: true });
-  const alert = (classes, label, body) => `<div class="${classes}"><span class="dc-alert-label">${label}</span>\n${body}</div>\n`;
+  const alert = (classes, label, body) => `<div class="${classes}">\n<span class="dc-alert-label">${label}</span>\n${body}</div>\n`;
   const NOTE = ["dc-alert dc-note", "Note"];
 
   test("the first paragraph gets dashes, an ellipsis, curly quotes and entities", () => {
@@ -1116,6 +1116,12 @@ describe("declared card, outcome and procedure", () => {
         expect(renderGp(doc(open, "", "x", "", "@end-card")).html, open).toContain('<div class="dc-card dc-flaws wide">');
       }
       expect(renderGp(doc("@card #pick data-tone=red", "", "x", "", "@end-card")).html).toContain('<div class="dc-card" id="pick" data-tone="red">');
+    });
+
+    test("a lightbox card's title that ends in a number lights the number", () => {
+      expect(renderGp(doc("@card lightbox", "", "#### BODY TAX: 12", "", "@end-card")).html).toContain('<div class="dc-card-heading">BODY TAX: <span class="dc-lit-value">12</span></div>');
+      expect(renderGp(doc("@card lightbox", "", "#### No number", "", "@end-card")).html).not.toContain("dc-lit-value");
+      expect(renderGp(doc("@card", "", "#### BODY TAX: 2", "", "@end-card")).html).not.toContain("dc-lit-value");
     });
 
     test("a card with only a heading has no body; one with no #### heading is all body", () => {
@@ -1948,7 +1954,6 @@ describe("@gear program", () => {
 
 describe("paste-up: rows and continuation sheets", () => {
   const sheet = (t, w = "") => `@section panel${w}\n\n### ${t}\n\nx\n\n@end-section`;
-  const rowWarnings = (src) => renderGp(src).warnings.filter((w) => w.type === "row_unpaired");
   test("two adjacent sheets whose widths complete a row are wrapped in div.dc-pu-row, widths kept on the sheets", () => {
     for (const [a, b] of [[" .dc-half", " .dc-half"], [" .dc-narrow", " .dc-wide"], [" .dc-wide", " .dc-narrow"]]) {
       const { html, warnings } = renderGp(`${sheet("A", a)}\n\n${sheet("B", b)}\n\nafter`);
@@ -1956,14 +1961,12 @@ describe("paste-up: rows and continuation sheets", () => {
       expect(html, a + b).toMatch(new RegExp(`^<div class="dc-pu-row">\\n<div class="section dc-section-panel dc-${a.slice(5)}"[^>]*><h3><span class="dc-fit"[^>]*>A</span></h3>[\\s\\S]*<div class="section dc-section-panel dc-${b.slice(5)}"[^>]*><h3><span class="dc-fit"[^>]*>B</span></h3>[\\s\\S]*</div></div>\\n<p>after</p>`));
     }
   });
-  test("a run of four halves is two rows; a sheet with no partner is reported and left alone", () => {
+  test("a run of four halves is two rows; a sheet with no partner is left alone", () => {
     const four = renderGp([1, 2, 3, 4].map((n) => sheet(`S${n}`, " .dc-half")).join("\n\n")).html;
     expect(four.match(/<div class="dc-pu-row">/g)).toHaveLength(2);
     for (const src of [sheet("A", " .dc-half"), `${sheet("A", " .dc-half")}\n\n${sheet("B", " .dc-wide")}`, `${sheet("A", " .dc-narrow")}\n\ntext\n\n${sheet("B", " .dc-wide")}`]) {
       expect(renderGp(src).html, src).not.toContain("dc-pu-row");
-      expect(rowWarnings(src).length, src).toBeGreaterThan(0);
     }
-    expect(rowWarnings(`${sheet("A")}\n\n${sheet("B")}`)).toEqual([]);
   });
   test("@row is no longer a marker", () => {
     expect(markers).not.toHaveProperty("row");
@@ -1983,23 +1986,19 @@ describe("paste-up: rows and continuation sheets", () => {
   });
 });
 
-describe("raw HTML in the markdown", () => {
-  const types = (src, options) => {
-    const env = {};
-    createMarkdownRenderer([{ name: "gp-dimm-city", plugin: dimmCityPlugin, options: options ?? {}, markers }]).render(src, env);
-    return (env.layoutWarnings ?? []).filter((w) => w.type === "raw_html");
-  };
-  test("each tag an author writes is reported on its line, in a block, inline and inside a table cell", () => {
-    expect(types("<div>\nx\n</div>").map((w) => w.line)).toEqual([1]);
-    expect(types("Text\n\nA <span>b</span> c").map((w) => w.line)).toEqual([3, 3]);
-    const cell = types("| Roll | Result |\n|---|---|\n| 20 | a <small>b<small> |\n| 11-19 | b |\n| 6-10 | c |\n| 2-5 | d |\n| 1 | e |");
-    expect(cell.map((w) => w.message.slice(0, 18))).toEqual(["Raw HTML (<small…>", "Raw HTML (<small…>"]);
-  });
-  test("a comment, the plugin's own HTML and a book that turns it off are not reported", () => {
-    expect(types("<!-- a note -->\n\nText.")).toEqual([]);
-    expect(types("## 4. Ideal\n\n@callout example\n\nx\n\n@end-callout")).toEqual([]);
-    expect(types("<div>x</div>", { rawHtml: "off" })).toEqual([]);
-  });
+// Warnings belong to Gutterpress, not the plugin: raw HTML is core's
+// (`raw_html`, reported by the markdown check), and the plugin adds none of its own.
+test("the plugin reports nothing of its own: raw HTML is only core's raw_html, an unpaired sheet nothing", () => {
+  const types = (src) => renderGp(src).warnings.map((w) => w.type);
+  expect(new Set(types("<div>x</div>\n\nA <span>b</span><br>c"))).toEqual(new Set(["raw_html"]));
+  expect(types("@section panel .dc-half\n\n### A\n\nx\n\n@end-section")).toEqual([]);
+});
+
+test("a district section uses its existing lore and neon styles without an unused class", () => {
+  const { html, warnings } = renderGp("@section district\n\n### The Dark\n\nLore.\n\n@end-section");
+  expect(warnings).toEqual([]);
+  expect(html).toContain('class="section dc-section-panel dc-section-lore dc-lit"');
+  expect(html).not.toContain("dc-section-district");
 });
 
 describe("steps and examples", () => {
@@ -2188,6 +2187,11 @@ describe("the entry cost line", () => {
 
 describe("polish rules in the stylesheets", () => {
   const css = (f) => readFileSync(new URL(`../styles/${f}`, import.meta.url), "utf8");
+  test("an h2 with the h3 look resets title-face word spacing in both layout and fit measurement", () => {
+    const heading = css("dc-core.css").match(/h2\.dc-h3 \{[^}]*\}/)[0];
+    expect(heading).toContain("word-spacing: normal;");
+    expect(heading).toContain("--dc-fit-ws: 0px;");
+  });
   test("a ladder's tabs stay inside the box the ladder stands in: its left margin is the 6px they hang by", () => {
     const data = css("components/data.css");
     expect(data).toMatch(/\.dc-ladder \{\s*margin: 8px 0 0 6px;\s*\}/);
@@ -2264,7 +2268,7 @@ describe("@page inside a specialty", () => {
   // A specialty, its paths and skills run on across an @page: the plugin closes
   // them before the page and re-opens them after it (dcPageScopes).
   const doc = (page, between = "") => [
-    "@chapter specialty", "", "@specialty .augmerc .dc-page-wall-3", "",
+    "@chapter specialty", "", "@specialty .augmerc .dc-page-wall-4", "",
     "@learning-path", "", "### Path One", "", "@skill", "",
     "#### Skill A", "", "Text A.", "", between, page, "", "#### Skill B", "", "Text B.", "",
     "@end-learning-path", "", "@learning-path", "", "### Path Two", "", "@skill", "",
@@ -2274,7 +2278,7 @@ describe("@page inside a specialty", () => {
   test("the specialty, its path and its numbering run on across the page", () => {
     const { html, warnings } = renderGp(doc("@page"));
     expect(warnings.filter((w) => w.type === "declared_marker_close_without_open")).toEqual([]);
-    expect(html).toContain('<div class="dc-specialty augmerc dc-specialty-cont">');
+    expect(html).toContain('<div class="dc-specialty augmerc">');
     expect(html).toMatch(/<div class="dc-learning-path dc-path-block dc-path-cont" data-path-ref="AUG1">\n?<div class="dc-skill-card" name="skill-b">/);
     expect(html).toContain('<span class="dc-tab-tier">AUG1.2</span>');
     expect(html).toContain('data-path-ref="AUG2"');
@@ -2285,11 +2289,53 @@ describe("@page inside a specialty", () => {
 
   test("the wall is the page's: a plain @page takes the specialty's, a named one its own", () => {
     const plain = renderGp(doc("@page")).html;
-    expect(plain).toMatch(/<div class="page dc-page-wall-3[ "]/);
-    expect(plain).not.toMatch(/dc-specialty augmerc dc-page-wall-3 dc-specialty-cont/);
+    expect(plain).toMatch(/<div class="page dc-page-wall-4[ "]/);
+    expect(plain).not.toMatch(/dc-specialty augmerc dc-page-wall-4 dc-specialty-cont/);
     const named = renderGp(doc("@page wall-2")).html;
     expect(named).toMatch(/<div class="page dc-page-wall-2[ "]/);
-    expect(named).not.toMatch(/class="page[^"]*dc-page-wall-3/);
+    expect(named).not.toMatch(/class="page[^"]*dc-page-wall-4/);
+  });
+
+  test("continuation bookkeeping does not leave unstyled classes on tokens", () => {
+    const tokens = createGutterpressMarkdown().parse(doc("@page"), {});
+    const classes = tokens.flatMap((tok) => (tok.attrGet('class') || '').split(/\s+/));
+    expect(classes).not.toContain("dc-specialty-cont");
+    expect(classes).not.toContain("dc-skill-cont");
+    expect(classes).toContain("dc-path-cont");
+  });
+
+  test("a page after sibling skills continues only the current skill", () => {
+    const src = [
+      "@specialty wirephreak", "@learning-path", "### Path One",
+      "@skill", "#### First", "First body.",
+      "@skill", "#### Second", "Second body.",
+      "@skill", "#### Third", "Third body.",
+      "@page", "More of Third.", "@skill", "#### Fourth", "Fourth body.",
+      "@end-learning-path", "@end-specialty",
+    ].join("\n\n");
+    const { html, warnings } = renderGp(src);
+    expect(warnings).toEqual([]);
+    expect(html.match(/class="dc-learning-path dc-path-block dc-path-cont"/g)).toHaveLength(1);
+    expect(html).toContain('<span class="dc-tab-tier">WPH1.4</span>');
+    expect(html.match(/dc-skill-card dc-skill-card-cont/g)).toHaveLength(1);
+    expect(html).toContain('name="third"');
+    expect(html).toContain("More of Third.");
+  });
+
+  test("a sibling learning path replaces the previous path before a page", () => {
+    const src = [
+      "@specialty proxy", "@learning-path", "### Path One",
+      "@skill", "#### First", "First body.",
+      "@learning-path", "### Path Two", "@skill", "#### Second", "Second body.",
+      "@page", "More of Second.", "@skill", "#### Third", "Third body.",
+      "@end-learning-path", "@end-specialty",
+    ].join("\n\n");
+    const { html, warnings } = renderGp(src);
+    expect(warnings).toEqual([]);
+    expect(html.match(/class="dc-learning-path dc-path-block dc-path-cont"/g)).toHaveLength(1);
+    expect(html).toMatch(/dc-path-cont" data-path-ref="PRX2"/);
+    expect(html).toContain('<span class="dc-tab-tier">PRX2.2</span>');
+    expect(html.match(/dc-skill-card dc-skill-card-cont/g)).toHaveLength(1);
   });
 
   test("a card the page cuts goes on as a continuation", () => {

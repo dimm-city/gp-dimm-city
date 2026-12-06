@@ -4,7 +4,7 @@
 //      styled somewhere, or is a known, explained hook.
 //   2. No undeclared custom properties: every `var(--x)` read has a
 //      declaration, and every token the docs name exists.
-//   3. File contracts from docs/css-architecture.md and the sheets' headers.
+//   3. File contracts from docs/css.md and the sheets' headers.
 //
 // The CSS is parsed with postcss (selectors and declarations), never grepped.
 // The design guide checks always run; the Field Guide (a sibling repo) is
@@ -18,6 +18,7 @@ import postcss from "postcss";
 import { createMarkdownRenderer } from "gutterpress/render";
 
 import plugin, { markers } from "../plugin.js";
+import { reference, OUT as REFERENCE } from "../scripts/reference.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8");
@@ -192,12 +193,12 @@ describe("custom properties", () => {
     expect(undeclaredReads([...PKG, ...FG_SHEETS]).filter((m) => m.startsWith("field-guide/"))).toEqual([]);
   });
 
-  test("every --token named in backticks in docs/components-and-palette-reference.md is declared in the package", () => {
+  test("every --token components.yaml lists is declared in the package", () => {
     const declared = new Set(declarations(PKG).map((d) => d.prop));
-    const named = new Set([...read("docs/components-and-palette-reference.md").matchAll(/`(--[a-z][\w-]*)`/g)].map((m) => m[1]));
+    const named = new Set(Bun.YAML.parse(read("components.yaml")).components.flatMap((e) => e.tokens ?? []));
     expect(named.size).toBeGreaterThan(50);
     const phantom = [...named].filter((t) => !declared.has(t) && !t.startsWith("--gp-"));
-    expect(phantom, "docs/components-and-palette-reference.md names tokens no package sheet declares").toEqual([]);
+    expect(phantom, "components.yaml names tokens no package sheet declares").toEqual([]);
   });
 });
 
@@ -206,7 +207,7 @@ const COMPONENT_SHEETS = PKG.filter((s) => s.label.startsWith("styles/components
 const TOKEN_SHEETS = ["styles/dc-palette.css", "styles/dc-identity.css", "styles/dc-component-defaults.css"];
 
 describe("file contracts", () => {
-  // css-architecture.md, dc.components: "MUST NOT contain … `@page` declarations,
+  // docs/css.md, dc.components: "MUST NOT contain … `@page` declarations,
   // `div.chapter` scaffolding". callouts.css's header adds "element selectors scoped
   // to page/chapter context classes". No exceptions: page/chapter styling lives in
   // page-templates.css, page-rules.css or the book's sheet.
@@ -224,7 +225,7 @@ describe("file contracts", () => {
 
   // The app's viewer lays a block that has a page name as ONE run on that page
   // and never looks inside it, so a block that is not a .page (a specialty:
-  // `@specialty .augmerc .dc-page-wall-3`) names its wall on its children, and
+  // `@specialty .augmerc .dc-page-wall-4`) names its wall on its children, and
   // never on the art plate among them: named on the block, the plate was set
   // inside the wall's margins in the app (print was right). The plate takes
   // the wall's own margin-free page, dc-wall-N-full. In a chapter with a colour
@@ -249,11 +250,11 @@ describe("file contracts", () => {
       }
     });
     expect(bad).toEqual([]);
-    expect([...walls].sort((a, b) => a - b)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"]);
-    expect([...plates].sort((a, b) => a - b)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"]);
+    expect([...walls].sort((a, b) => a - b)).toEqual(["2", "4", "6", "7", "10", "11", "14"]);
+    expect([...plates].sort((a, b) => a - b)).toEqual(["2", "4", "6", "7", "10", "11", "14"]);
   });
 
-  // Columns (css-architecture.md, "Column ownership"): this package owns NO column
+  // Columns (docs/css.md, "No column layout"): this package owns NO column
   // layout. `@columns N` is core's, and so are the count, the gap, the rule and the
   // fill. The package sets the two author hooks (`--gp-column-gap`, `--gp-column-rule`)
   // once at :root. The grids inside one component (`.dc-stat-grid`, `.dc-steps`,
@@ -298,7 +299,7 @@ describe("file contracts", () => {
     expect(rules.map((x) => `${x.label} ${x.sels.join(",")}`), "--gp-column-rule").toEqual(["styles/page-templates.css .dc-column-rule"]);
   });
 
-  // dc#34 (callouts.css TOKEN CONVENTION) + css-architecture.md "Tokens flow downward only":
+  // dc#34 (callouts.css TOKEN CONVENTION) + docs/css.md "Tokens flow down":
   //   - `:root` custom properties are declared ONLY by the three dc.tokens sheets;
   //   - a component's BASE rule (a lone `.dc-x`) never declares a public `--dc-*` token;
   //     variants (`.dc-x.free`, `.dc-specialty.augmerc .dc-x`) and ancestors may;
@@ -311,7 +312,7 @@ describe("file contracts", () => {
         if (d.parent.selectors?.some((x) => x.trim() === ":root" || x.trim() === "html")) bad.push(`${s.label}: ${d.parent.selector} { ${d.prop} }`);
       });
     }
-    expect(bad, "declare it in dc-palette / dc-identity / dc-component-defaults (css-architecture.md, 'Tokens flow downward only')").toEqual([]);
+    expect(bad, "declare it in dc-palette / dc-identity / dc-component-defaults (docs/css.md, 'Tokens flow down')").toEqual([]);
   });
 
   test("a component's base rule never declares its own public --dc-* token (dc#34)", () => {
@@ -338,23 +339,17 @@ describe("file contracts", () => {
 // components.yaml is the record of what an author can write. It has to name
 // every marker plugin.js declares, every variant word on `section`, `page`,
 // `chapter` and `gear`, and the two modifiers, and each needs a snippet for the desktop's
-// picker. Retired items stay in it as tombstones that name their replacement.
+// picker. A removed component leaves the catalog; the CHANGELOG names its replacement.
 describe("component catalog", () => {
   const catalog = Bun.YAML.parse(read("components.yaml")).components;
   const snippetFiles = readdirSync(path.join(ROOT, "snippets")).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, ""));
   const asList = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
-  const entryFor = (spelling) => catalog.find((e) => e.status !== "retired" && asList(e.markers).includes(spelling));
+  const entryFor = (spelling) => catalog.find((e) => asList(e.markers).includes(spelling));
   const WORD_MARKERS = ["section", "page", "chapter"]; // declared as variant words only
   const ENTRY_KINDS = Object.keys(markers.gear.variants); // `@gear` is itself a marker, and so is each kind word on it
   // The classes an author writes to change a box: each is offered as a completion, so each needs an entry.
   const REQUIRED_MODIFIERS = ["dc-avoid-split", "dc-snug", "dc-chevron", "dc-h3", "dc-h4", "dc-h5", "dc-h6", "dc-flush", "dc-sidebar"];
   const modifiersOf = (entry) => asList(entry.modifier);
-  const REQUIRED_RETIRED = ["tabbed", "plain", "section-allow-split", "column-panel", "chapter-opener", "sidebar-inset"];
-  /** Classes a retired entry mentions that stay styled because a live component uses them. */
-  const SHARED_CLASSES = {
-    "dc-sub-header": "the skill card's sub-header",
-    "dc-sidebar": "the float placement stays (see sidebar-float); only the @sidebar marker is retired",
-  };
   const styled = definedClasses(PKG);
   const classesOf = (entry) => [...new Set(asList(entry.emits).flatMap((e) => [...String(e).matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1])))];
 
@@ -419,6 +414,10 @@ describe("component catalog", () => {
     expect(bad).toEqual([]);
   });
 
+  test("the design guide's reference chapter is written from this catalog (bun run reference)", () => {
+    expect(readFileSync(REFERENCE, "utf8")).toBe(reference());
+  });
+
   test("every live entry maps to something declared, and to a class a stylesheet styles", () => {
     const bad = [];
     for (const e of catalog.filter((x) => x.status === "live" || x.status === "unused")) {
@@ -428,23 +427,6 @@ describe("component catalog", () => {
       if (!cls.some((c) => styled.has(c))) bad.push(`${e.name}: none of its classes (${cls.join(", ") || "none listed"}) is styled by any sheet`);
       if (!asList(e.css).length) bad.push(`${e.name}: names no css file`);
     }
-    expect(bad).toEqual([]);
-  });
-
-  test("retired entries: spellings are gone from plugin.js, classes from the sheets, and the replacement is named", () => {
-    const bad = [];
-    for (const e of catalog.filter((x) => x.status === "retired")) {
-      for (const s of asList(e.markers)) if (declared.includes(s)) bad.push(`${e.name}: ${s} is retired but plugin.js still declares it`);
-      const alive = classesOf(e).filter((c) => c.startsWith("dc-") && styled.has(c) && !(c in SHARED_CLASSES));
-      if (alive.length) bad.push(`${e.name}: retired but ${alive.map((c) => "." + c).join(", ")} is still styled`);
-    }
-    for (const name of REQUIRED_RETIRED) {
-      const e = catalog.find((x) => x.name === name);
-      if (!e) bad.push(`${name}: missing from components.yaml`);
-      else if (e.status !== "retired") bad.push(`${name}: should be status: retired`);
-      else if (!e.replaced_by) bad.push(`${name}: retired without \`replaced_by\``);
-    }
-    for (const e of catalog.filter((x) => asList(x.markers).length && x.status === "retired" && !x.replaced_by)) bad.push(`${e.name}: retired marker without \`replaced_by\``);
     expect(bad).toEqual([]);
   });
 });

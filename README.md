@@ -38,26 +38,19 @@ the book works offline.
 
 `gutterpress ext list my-book` shows `gp-dimm-city@1.9.0 [npm; markdown, styles, snippets, components]`.
 
-## Raw HTML warning
+## Warnings
 
-The package reports every HTML tag written into a book's markdown as a
-warning on its line (`raw_html`): it cannot check HTML, and a tag left open
-styles everything after it. Write markdown or a marker instead. HTML comments
-are not reported. A book whose HTML is deliberate turns the warning off in its
-manifest:
-
-```yaml
-extensions:
-  - use: gp-dimm-city@1.10.3
-    options:
-      rawHtml: "off"
-```
+The package reports nothing of its own. Gutterpress's checks report the
+problems in a book, raw HTML included (finding code `raw_html`). Gutterpress's
+validation guide shows how to turn a kind of finding off in `checks:`
+(`raw_html: off`) and how to skip a reviewed line or table with a
+`gp-check-disable` comment.
 
 ## What you get
 
 Pick by what you are writing. Every row is a marker (or a word on one) that the
-package renders and prints; `docs/macros.md` is the full inventory and
-`components.yaml` the catalog.
+package renders and prints; `components.yaml` is the full inventory (the
+design guide's Reference chapter lists it).
 
 | I am writing… | Use |
 |---|---|
@@ -91,7 +84,7 @@ package renders and prints; `docs/macros.md` is the full inventory and
 | The specialty catalog | `@card-grid` |
 | A specialty, its learning paths and skill cards | `@specialty`, `@learning-path`, `@skill` |
 | Grouping, with no styling | `@section` |
-| Where it sits | `@page chapter-start`, `intro`, `credits`, `contents`, `citizen-file`, `wall-1` … `wall-14` (and core's `blank`, `full-bleed`); `@chapter rules`, `dm`, `gear`, `lore`, `citizen-file`, `specialty` |
+| Where it sits | `@page chapter-start`, `intro`, `credits`, `contents`, `citizen-file`, `wall-2`, `wall-4`, `wall-6`, `wall-7`, `wall-10`, `wall-11`, `wall-14` (and core's `blank`, `full-bleed`); `@chapter rules`, `dm`, `gear`, `lore`, `citizen-file`, `specialty` |
 
 The named components are also words on `@section` (`@npc-stat` is
 `@section npc`, `@fiction-excerpt` is `@section fiction`); either spelling
@@ -112,8 +105,7 @@ Also in the box:
   `@card`, `@procedure`, `@lede`, `@toc`, GFM alerts
   (`> [!NOTE]`, `[!WARNING]`, `[!DM]`, `[!VIBE]`, `[!ORIGIN]`, `[!VISIT]`,
   `[!FLAVOR]`, `[!PULLQUOTE]`), and the automatic `ROLL THE DIE!`
-  chip. `docs/components-and-palette-reference.md` maps each to the classes it
-  emits.
+  chip. `components.yaml` maps each to the classes it emits.
 - **Seventeen stylesheets** under `styles/`, listed in `package.json` in
   cascade order: fonts and the layer statement, the palette and identity
   tokens, the element baseline, nine component sheets, page templates,
@@ -133,8 +125,8 @@ Also in the box:
 
 ## Quick start
 
-Requires Gutterpress **0.11.22** or later, the first that prints the book at
-its manifest's page size (this look no longer sets one). Since 0.11.0 it
+Requires Gutterpress **0.11.26** or later, the first that installs a plugin
+over 50 MB from npm (this package ships its wall art at 300 DPI). Since 0.11.0 it
 wraps every extension's CSS in its own cascade layer, so a book no longer
 needs a starter look removed before this package can win the cascade.
 
@@ -161,7 +153,7 @@ written in the markdown, or from the book's own CSS, with the same effect. They
 are documented and kept; the defaults only make them needed less often.
 
 **Core Gutterpress classes (`gp-*`).** Image placement and size (`.gp-left`,
-`.gp-right`, `.gp-center`, `.gp-full`, `.gp-bleed`, `.gp-small`, `.gp-medium`,
+`.gp-right`, `.gp-center`, `.gp-full-width`, `.gp-full-height`, `.gp-full`, `.gp-bleed`, `.gp-small`, `.gp-medium`,
 `.gp-large`), pinning art to the page (`.gp-pin` with `.gp-top`, `.gp-bottom`,
 `.gp-flush`, `.gp-behind`), wrapping text around a shape (`.gp-shape`) and the
 fragmentation helpers (`.gp-no-break`, `.gp-break-before`) belong to Gutterpress,
@@ -317,8 +309,8 @@ bun install
 npm run dev                  # live preview of the design guide, opens the browser
 npm run build                # lint + validate + render .build/design-guide.pdf (needs Chrome 148+)
 npm run build:html           # the guide as a static site, .build/design-guide-site/
-bun test                     # plugin behaviour, design-guide render + snapshot, package, conventions
-npm run test:update-snapshot # only when the plugin's output is meant to change
+bun test                     # plugin behaviour, design-guide render, package, conventions
+bun run reference            # after changing components.yaml: rewrite the Reference chapter
 npm run pack:check           # what npm would publish
 ```
 
@@ -335,10 +327,8 @@ The tests (`bun test`) are the CI gate:
 
 - `test/design-guide.test.js` — every chapter renders through Gutterpress's
   pipeline with no layout warning and no marker left unrendered; every macro
-  and alert type the plugin handles appears in the guide; each chapter's HTML
-  matches `test/__snapshots__/`. A change to the plugin's output fails here
-  until you run `npm run test:update-snapshot` and review the snapshot diff
-  with the code.
+  and alert type the plugin handles appears in the guide; each chapter closes
+  every element it opens.
 - `test/plugin.test.js` — the loader contract and the behavioural edge cases.
 - `test/package.test.js` — the tarball `npm publish` would ship: every
   declared path, every `url()` asset, one licence per font directory, the

@@ -9,7 +9,8 @@ at DPI (300), the print bar: 1-6 the stone walls (wall-stone-rubble.py: 1, 3,
 5; wall-stone-coursed.py: 2, 4, 6), 7-13 the specialty walls (wall-metal.py,
 wall-circuit.py, wall-moss.py, wall-surgery.py, wall-aether.py,
 wall-techlab.py, wall-bazaar.py), 14 the Proxy's (wall-proxy.py: wall 6's
-stone, twice across, with a priest's marks on it). This script rewrites the generated
+stone, twice across, with a priest's marks on it). Only the walls in WALLS
+(2, 4, 6, 7, 10, 11, 14) are shipped; the rest are retired. This script rewrites the generated
 `page-walls` blocks in styles/dc-native.css (each wall's named pages: the
 background, and the chapter chip's face per hue) and styles/page-rules.css (the
 wiring from page word to named page), sizing each tile at DPI.
@@ -64,7 +65,7 @@ WALL_STREET = {1: "flags", 2: "asphalt", 3: "setts", 4: "flags", 5: "setts", 6: 
 # left page shows the first half and a right page the second, and a mark
 # carries on across the spine.)
 ALIGNED = {7, 8, 9, 10, 11, 12, 13, 14}
-SHEET_W = "var(--gp-page-width, 8.625in)"
+SHEET_W = "var(--gp-page-width)"
 ANCHOR = {   # tile offset from the text area's corner, per side; a full page has no margins
     "left": ("calc(-1 * var(--outer-margin))", "calc(-1 * var(--page-margin))"),
     "right": (f"calc(-1 * ({SHEET_W} + var(--binding-margin)))", "calc(-1 * var(--page-margin))"),
@@ -79,7 +80,10 @@ TEXT_ANCHOR = {
     "full-left": ("var(--outer-margin)", "var(--page-margin)"),
     "full-right": (f"calc(var(--outer-margin) - {SHEET_W})", "var(--page-margin)"),
 }
-WALLS = range(1, 15)
+# The walls the package ships. 1, 3, 5, 8, 9, 12 and 13 are retired: their scripts
+# still draw them (scripts/draw-walls.py stone-rubble circuit moss techlab bazaar),
+# but no tile is shipped and no CSS is written for them.
+WALLS = (2, 4, 6, 7, 10, 11, 14)
 GROUND_FROM = 6                     # laid from this wall's panel: its setts make the paving slabs
 GROUND_IN = 0.6                     # its depth from the sheet edge, in: just under the footer chips
 GROUND_DPI = 300                    # the ground is drawn, so it is drawn at the print bar (the walls print at DPI)
@@ -377,7 +381,7 @@ def ground_layer(deeper="", sheet=False, n=None):
     y = (f"calc(var(--gp-content-h, 100% - var(--bottom-margin) + {GROUND_IN}in{take}) "
          f"+ var(--bottom-margin) - {GROUND_IN}in{back})")
     if sheet:
-        y = f"calc(var(--gp-page-height, 11.25in) - {GROUND_IN}in)"
+        y = f"calc(var(--gp-page-height) - {GROUND_IN}in)"
     return f'url("../{ground_of(n) if n else GROUND}") 50% {y} / {GROUND_W / GROUND_DPI:g}in {GROUND_IN}in no-repeat'
 
 

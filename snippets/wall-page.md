@@ -1,4 +1,4 @@
-@page wall-1
+@page wall-2
 
 # {{title}}
 

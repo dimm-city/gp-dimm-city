@@ -104,6 +104,8 @@ h1, h2 {
 h2.dc-h3 {
   font-family: var(--font-display);
   font-weight: 400;
+  word-spacing: normal;
+  --dc-fit-ws: 0px;
 }
 /* h4 to h6 are the sub-heads and labels set inside a sheet, among its text:
    the label face (Tomorrow), bold. Lixdu's wide caps are for a bar's few words
@@ -316,7 +318,7 @@ li > :is(ul, ol) { margin: var(--space-xs) 0 0; }
 }
 
 /* ── TABLES — universal default look, no class required ─────────────────────
-   Per the design-guide constitution (no per-element class attributes), every
+   Per docs/css.md (markdown-friendly selectors), every
    <table> in markdown gets the full DC data-table appearance by default:
    striped rows, HUD-blue header bar, mono caps headers, sane cell padding.
    Authors write a plain markdown table and it looks right — no decoration. */

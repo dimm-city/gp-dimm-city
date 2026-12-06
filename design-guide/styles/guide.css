@@ -643,7 +643,7 @@ div.chapter.dg-guide .dc-palette-swatch.bg-border-hairline {
 }
 
 /* ── §4 Demo-chapter identity map (302–307) ────────────────────────────────── */
-/* Accent map by role (docs/constitution.md §VII: magenta is chapter punch and the
+/* Accent map by role (docs/css.md: magenta is display punch and the
    package's default panel only, so no spread in this guide carries three magenta
    section bars). Chapter 1 keeps the package's `citizen-file` word (the one
    magenta chapter); every other example chapter takes a role colour.

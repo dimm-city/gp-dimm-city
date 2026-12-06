@@ -5,6 +5,78 @@ All notable changes to gp-dimm-city are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The release workflow refuses to
 cut a version that has no `## [X.Y.Z]` heading below.
 
+## [1.10.6] - 2026-12-06
+
+### Changed
+
+- **Needs Gutterpress 0.11.26 or later** (was 0.11.22), in `engines.gutterpress`
+  and the README. The package is 67 MB with its 300 DPI walls, and Gutterpress
+  before 0.11.26 refuses an npm plugin over 50 MB.
+  The stylesheets' fallback sheet size for Gutterpress before 0.11.23
+  (`var(--gp-page-width, 8.625in)`, `var(--gp-page-height, 11.25in)`) is gone.
+- **One inventory.** `components.yaml` is the list of what an author can write. The
+  design guide's Reference chapter is written from it (`bun run reference`; a test
+  fails while the two differ). `docs/macros.md` and
+  `docs/components-and-palette-reference.md` are gone.
+- **One CSS page.** `docs/constitution.md`, `docs/css-architecture.md` and
+  `docs/css-components.md` are merged into the short [docs/css.md](docs/css.md).
+  The palette check no longer reads the constitution's copy of the CMYK figures;
+  the token comments and the palette chapter keep theirs.
+- **Wrappers are tokens.** The alert, paste-up row and spacer, ladder rung, card
+  heading, pull and body, and the learning path's shell and subtitle are built as
+  markdown-it tokens, not HTML strings. Output is the same except one line break
+  after a `> [!TYPE]` alert's opening `<div>`, as `@callout` already had.
+
+### Fixed
+
+- **Page continuations track the current skill and learning path.** Opening a
+  sibling scope now replaces the previous one, matching Gutterpress's automatic
+  closing behavior. A later `@page` no longer emits closing markers for scopes
+  already closed or adds an empty duplicate learning-path wrapper. Card content
+  and continuation numbering are retained.
+- **Internal continuation bookkeeping does not become unstyled classes.**
+  Specialty and skill continuation origins stay on tokens after their temporary
+  class hooks are removed. The unused district class is also removed; the
+  existing lore and neon styles remain.
+- **An H2 with the H3 look keeps H3 word spacing.** `h2.dc-h3` resets both the
+  title face's word spacing and the heading-fit space token, so correcting an
+  outline's heading levels does not widen its printed label.
+
+### Removed
+
+- **The package's own warnings.** Raw HTML is now reported by Gutterpress (finding code
+  `raw_html`), which a book turns off with `checks: { raw_html: off }` and skips a reviewed
+  line or table of with a `gp-check-disable` comment. The `rawHtml` and
+  `rawHtmlAllowTags` options are gone. A paste-up sheet with a width and no partner still
+  prints full width, but is no longer reported (`row_unpaired`).
+- **Walls 1, 3, 5, 8, 9, 12 and 13.** `@page wall-1`, `wall-3`, `wall-5`,
+  `wall-8`, `wall-9`, `wall-12` and `wall-13` (and their `.dc-page-wall-N`
+  classes, named pages and tiles in `images/`) are gone. The shipped walls are
+  2, 4, 6, 7, 10, 11 and 14. The scripts that draw the retired walls stay in
+  `scripts/` (`python3 scripts/draw-walls.py stone-rubble circuit moss techlab
+  bazaar`), but `scripts/wall-tiles.py` writes CSS only for the shipped ones.
+  A book that names a retired wall falls back to the brick; move it to 2, 4 or 6.
+- **The design guide snapshot** (`test/__snapshots__/`, 444 KB) and
+  `npm run test:update-snapshot`. Each chapter is now checked to close every
+  element it opens; what each component writes is asserted in `test/plugin.test.js`.
+- **A committed Python cache file** (`scripts/__pycache__/`), now ignored.
+- **Retired entries in `components.yaml`.** The catalog lists only what an author can
+  write; the 41 tombstones, and the `replaced_by` field, are gone. None of these
+  spellings has worked since the release that retired it. What to write instead:
+  - `@tabbed`, `@section .dc-tabbed`, `@class-entry`: `@section panel`.
+    `@column-panel`: `@section panel` with the body in `@columns 2`.
+  - `@section .dc-plain`: `@section`. `@section aside`, `@sidebar inset`: `@callout`.
+  - `@sidebar`: `@callout note .dc-sidebar`. `@sidebar-box`, `@glossary`: `@definition`.
+  - `@block codex`: `@section reference`, or `@block panel` inside a section.
+  - `.dc-allow-split`: nothing; sections and skill cards split by default
+    (`.dc-avoid-split` keeps one whole).
+  - `@chapter-opener`, and `@chapter C.01` then `@page intro`: `@page chapter-start`.
+  - `@row`, `@row-wide`, `@row-narrow`: a width on each sheet (`.dc-half` twice, or
+    `.dc-narrow` with `.dc-wide`).
+  - `@augment`, `@treasure`, `@vehicle`, `@drug`: `@gear augment` (and so on).
+    `@callout gear`, `> [!GEAR]`: `@field specs`.
+  - `@options-table`: a pipe table. `@tape`: `<div class="dc-tape">Label</div>`.
+
 ## [1.10.5] - 2026-11-24
 
 ### Fixed

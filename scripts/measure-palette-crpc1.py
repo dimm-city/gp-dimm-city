@@ -27,8 +27,7 @@ installed gutterpress ships in node_modules/gutterpress/dist/.
 --check (what CI runs) measures the palette and compares every figure written
 down with it: the `TAC nnn% (Cx My Yz Kw)` in each hex token's comment in the
 two stylesheets (an alias has none and is skipped; a hex token without one
-fails), the `| `--token` | `#hex` | Cx My Yz Kw = nnn% |` rows of
-docs/constitution.md, the `c/m/y/k<br>nnn%` swatches of
+fails), the `c/m/y/k<br>nnn%` swatches of
 design-guide/03-palette.md, and each fenced block of
 docs/print-colour-audit-measurements.md against a fresh run of its mode. It
 exits non-zero and names each mismatch. --write regenerates those blocks.
@@ -259,9 +258,6 @@ def check():
             if m := re.match(r'\s*(--[a-z0-9-]+):\s*#[0-9a-fA-F]{3,6}\s*;(.*)', line):
                 w = re.search(r'TAC (\d+)% \(C(\d+) M(\d+) Y(\d+) K(\d+)\)', m.group(2))
                 compare(f'comment ({f}:{ln})', m.group(1), None, ints(w, 2, 3, 4, 5, 1) if w else None)
-    for ln, line in enumerate(open(os.path.join(ROOT, 'docs/constitution.md')), 1):
-        if m := re.match(r'\| `(--[a-z0-9-]+)` \| `(#[0-9a-fA-F]{3,6})` \| C(\d+) M(\d+) Y(\d+) K(\d+) = (\d+)% \|', line):
-            compare(f'docs/constitution.md:{ln}', m.group(1), m.group(2), ints(m, 3, 4, 5, 6, 7))
     for ln, line in enumerate(open(os.path.join(ROOT, 'design-guide/03-palette.md')), 1):
         for m in re.finditer(r'<code>(#[0-9a-fA-F]{3,6})</code><code>(--[a-z0-9-]+)</code><code>(\d+)/(\d+)/(\d+)/(\d+)<br>(\d+)%</code>', line):
             compare(f'design-guide/03-palette.md:{ln}', m.group(2), m.group(1), ints(m, 3, 4, 5, 6, 7))

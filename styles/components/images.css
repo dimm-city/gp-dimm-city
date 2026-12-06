@@ -90,7 +90,7 @@
 
 /* ── Paste-up art (paste-up.css) ────────────────────────────────
    Art pasted to the wall. A cut-out is pinned; a plate is a framed print: a
-   cream frame, one hard shadow, a tilt (constitution §IV). A plate is 40% of
+   cream frame, one hard shadow, a tilt. A plate is 40% of
    the column unless core's `.gp-size-NN` on the image sets its width. */
 .dc-pu-cutout { display: block; width: 55%; height: auto; margin: var(--space-sm) 8% 0 auto; transform: rotate(5deg); }
 .dc-pu-plate {

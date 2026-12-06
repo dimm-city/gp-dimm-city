@@ -25,7 +25,7 @@ The chapter prefix and the offset tokens are parked under "Still considering" in
 - **Offset tokens (14).** Add `--dc-outline`, `--dc-chrome-bleed` and `--dc-z-*`, then derive the hard-coded offsets from them. The "-2px to cancel the 2px outline" offsets are an example.
 - **Wall utility (16).** Add a `.dc-wall` utility and use it in the design guide's stages.
 - **One file per component (17).** Each component lives in one file, and each file is named for what it holds. The rules for the chevron and masthead, TOC, colophon, AP chip, sidebar and path shell are currently spread across several sheets.
-- **Gradients in PDF/X (19).** Raster artwork on a split page is accepted (constitution §V), so a gradient being rasterised is no longer the concern. What stays off limits is a `repeating-*` or `conic-gradient()` (the page falls back to whole-page flattening and loses its live text) and a gradient with transparent stops (Chromium writes a type-1 shading PDF.js cannot read; the gloss was pre-mixed for that in 1.10.2). The tape dashes are already an ordinary gradient tiled by `background-size`. Replace a gradient only where a flat form looks the same and is simpler.
+- **Gradients in PDF/X (19).** Raster artwork on a split page is accepted (docs/css.md, Print), so a gradient being rasterised is no longer the concern. What stays off limits is a `repeating-*` or `conic-gradient()` (the page falls back to whole-page flattening and loses its live text) and a gradient with transparent stops (Chromium writes a type-1 shading PDF.js cannot read; the gloss was pre-mixed for that in 1.10.2). The tape dashes are already an ordinary gradient tiled by `background-size`. Replace a gradient only where a flat form looks the same and is simpler.
 
 ## Later: larger (a sprint each, with visible risk)
 
@@ -46,12 +46,11 @@ The chapter prefix and the offset tokens are parked under "Still considering" in
 
 ## Known, accepted warnings
 
-`gutterpress validate design-guide --phase pre-build` passes with no warning and three notes (1.10.2-alpha.2, Gutterpress 0.11.24-alpha.1):
-
-- **Three "Ellipsis character (U+2026)" notes** (`08-page-templates.md:41`, `10-reference.md:17` and `:63`). Each is the range `wall-1 … wall-14` in a reference table, typed with the character on purpose. They are informational and are left as they are.
+`gutterpress validate design-guide --phase pre-build` passes with no warning and no note.
 
 What this section used to list, and where it went:
 
+- **Three "Ellipsis character (U+2026)" notes** (the range `wall-1 … wall-14` in the page-template and reference tables). Gone with walls 1, 3, 5, 8, 9, 12 and 13: the tables list the shipped walls by name.
 - **The "heading level jump" warnings** (the first heading inside a rendered component example, where a skill card, stat block, walkthrough or sidebar box requires an `h4`; the Part 2 example chapters, which jump `h2` to `h4` as specimens of book pages). Since 1.10.2-alpha.2 the guide turns them off by configuration: `checks: source.accessibility.heading-order: off` in its manifest, and `MD001` and `MD024` off in the repository's `.markdownlint.jsonc`. The per-project setting the earlier note said was missing ([dimm-city/gutterpress#339](https://github.com/dimm-city/gutterpress/issues/339)) is the manifest's `checks:` map.
 - **The `printsafe/no-risky-print-effects` warnings on `clip-path` (about 33) and the `page-containment` warning on the scoped `.page` clip.** Neither appears any more: Gutterpress's rule no longer lists `clip-path` as a property that forces rasterisation (it flags `filter`, the blend modes, animation and `will-change`), and the containment warning is gone with it. Nothing in the package changed for either.
 
@@ -62,7 +61,7 @@ What this section used to list, and where it went:
 - **Print discipline.**
   - Clipped sibling layers.
   - Nothing a box paints extends above that box.
-  - Opaque text colours and no repeating or transparent-stop gradients, enforced by tests (*keep text opaque*, *use no repeating gradient*). Translucent artwork is allowed and prints as a 300 DPI picture on its page (constitution §V).
+  - Opaque text colours and no repeating or transparent-stop gradients, enforced by tests (*keep text opaque*, *use no repeating gradient*). Translucent artwork is allowed and prints as a 300 DPI picture on its page (docs/css.md, Print).
   - Accent rails drawn as inset shadows rather than gradients.
 - **Fragmentation care.** The heading look classes, the `.gp-columns-flow` fix, and the zero-specificity `flow-root`.
 - **Measured comments and an honest catalog.** Comments record real measurements, and `components.yaml` carries honest statuses.

@@ -8,7 +8,7 @@
  * parses, nests, closes and source-maps those markers, and this file names their
  * element, classes and variants. The core rules registered in `dimmCityPlugin`
  * rewrite what sits between the open and close token of the ones that need more,
- * and each marker's `validate` checks its structure. docs/macros.md documents
+ * and each marker's `validate` checks its structure. components.yaml lists
  * every marker.
  *
  * Rules with no marker, which read unmarked markdown: `> [!TYPE]` alerts, the
@@ -212,6 +212,19 @@ function makeToken(type, content = '') {
   return tok;
 }
 
+// A div around tokens a rule keeps, as tokens: `<div class="cls">` … `</div>`.
+function openToken(cls) {
+  const tok = new Token('div_open', 'div', 1);
+  tok.block = true;
+  tok.attrs = [['class', cls]];
+  return tok;
+}
+function closeToken() {
+  const tok = new Token('div_close', 'div', -1);
+  tok.block = true;
+  return tok;
+}
+
 const classesOf = (tok) => (tok.attrGet('class') || '').split(/\s+/).filter(Boolean);
 const hasClass = (tok, cls) => classesOf(tok).includes(cls);
 
@@ -262,13 +275,18 @@ function renderInlineChildren(inlineTok, md) {
 // it, which is how every component that turns a quote into a line reads it),
 // and the index of its close.
 function quoteHtml(tokens, i, md) {
-  let html = '';
+  const { inline, end } = quoteInline(tokens, i);
+  return { html: inline ? renderInlineChildren(inline, md) : '', end };
+}
+
+// The same, as its inline token, for a rule that keeps the tokens.
+function quoteInline(tokens, i) {
+  let inline = null;
   let end = i + 1;
-  while (end < tokens.length && tokens[end].type !== 'blockquote_close') {
-    if (tokens[end].type === 'inline') html = renderInlineChildren(tokens[end], md);
-    end++;
+  for (; end < tokens.length && tokens[end].type !== 'blockquote_close'; end++) {
+    if (tokens[end].type === 'inline') inline = tokens[end];
   }
-  return { html, end };
+  return { inline, end };
 }
 
 /** True when an inline token's whole content is one `<strong>` run. */
@@ -737,36 +755,8 @@ function endsWithColon(inline) {
 
 // ── Document-wide rules ────────────────────────────────────────────────────
 
-// HTML an author writes into the markdown is reported, one warning per tag, on
-// its line: the package cannot check it, and a stray tag styles everything after
-// it. An HTML comment renders nothing and is not reported. It runs first, before
-// any rule of this plugin adds HTML of its own, so only the author's is seen.
-// `rawHtml: 'off'` in the extension's options turns it off for a book that means
-// its HTML (the design guide's specimen stages).
-function rawHtmlWarnings(state) {
-  const report = (tok, line) => {
-    const html = tok.content.trim();
-    if (!html || html.startsWith('<!--')) return;
-    const tag = (/^<\/?[a-zA-Z][a-zA-Z0-9-]*/.exec(html) || [html.slice(0, 20)])[0];
-    (state.env.layoutWarnings ??= []).push({
-      line,
-      type: 'raw_html',
-      message: `Raw HTML (${tag}${html.startsWith('</') ? '' : '…'}>): write markdown or a marker instead. The package cannot check HTML, and a tag left open styles everything after it.`,
-    });
-  };
-  // Only what is written in the source counts: Gutterpress adds HTML of its own
-  // (a marker's label="…"), which is not on the author's line.
-  const lines = state.src.split('\n');
-  const written = (map, html) => map && lines.slice(map[0], map[1]).join('\n').includes(html.trim().slice(0, 12));
-  let near = null; // a table cell's inline has no map of its own: its row's is the nearest
-  for (const tok of state.tokens) {
-    if (tok.map) near = tok.map;
-    if (tok.type === 'html_block' && written(tok.map, tok.content)) report(tok, tok.map[0] + 1);
-    else if (tok.type === 'inline') {
-      for (const child of tok.children || []) if (child.type === 'html_inline' && written(near, child.content)) report(child, near[0] + 1);
-    }
-  }
-}
+/** The label chip a callout or alert opens with; `html` is already escaped. */
+const alertLabelHtml = (html) => '<span class="dc-alert-label">' + html + '</span>\n';
 
 /**
  * Transform `> [!TYPE]` blockquotes into DC-branded styled divs.
@@ -832,14 +822,8 @@ function dcAlertsTransform(state) {
       }
     }
 
-    // Open div
-    const openTok = new state.Token('html_block', '', 0);
-    openTok.block = true;
-    let openHtml = `<div class="${config.classes}">`;
-    if (config.label) openHtml += `<span class="dc-alert-label">${titleHtml || config.label}</span>`;
-    openHtml += '\n';
-    openTok.content = openHtml;
-    newTokens.push(openTok);
+    newTokens.push(openToken(config.classes));
+    if (config.label) newTokens.push(makeToken('html_block', alertLabelHtml(titleHtml || config.label)));
 
     // Strip [!TYPE] prefix from first inline; suppress its paragraph wrapper if empty.
     let stripped = inlineTok.content.slice(match[0].length).trim();
@@ -886,10 +870,7 @@ function dcAlertsTransform(state) {
       newTokens.push(t);
     }
 
-    const closeTok = new state.Token('html_block', '', 0);
-    closeTok.block = true;
-    closeTok.content = '</div>\n';
-    newTokens.push(closeTok);
+    newTokens.push(closeToken());
 
     i = closeIdx;
   }
@@ -1080,7 +1061,7 @@ function dcSteps(state) {
 // on its section line. A sheet followed straight away by one whose width completes
 // it (half and half, narrow and wide, wide and narrow) is wrapped with it in a
 // `div.dc-pu-row`, and paste-up.css reads the widths off the row. A sheet with a
-// width and no partner is reported and prints at full width.
+// width and no partner prints at full width.
 function widthOf(tok) {
   if (tok?.type !== 'layout_section_open') return 0;
   const cls = classesOf(tok).find((c) => c in PU_WIDTHS);
@@ -1106,15 +1087,10 @@ function dcRows(state) {
     const next = firstEnd + 1;
     if (firstEnd !== undefined && widthOf(t[next]) === 100 - width && ends.has(next)) {
       const secondEnd = ends.get(next);
-      out.push(makeToken('html_block', '<div class="dc-pu-row">\n'), ...t.slice(i, secondEnd + 1), makeToken('html_block', '</div>\n'));
+      out.push(openToken('dc-pu-row'), ...t.slice(i, secondEnd + 1), closeToken());
       i = secondEnd;
       continue;
     }
-    (state.env.layoutWarnings ??= []).push({
-      line: t[i].map ? t[i].map[0] + 1 : t[i].meta?.line ?? t[i].meta?.__line ?? 0,
-      type: 'row_unpaired',
-      message: 'This sheet has a width (.dc-half, .dc-narrow or .dc-wide) but the sheet straight after it does not complete the row, so it prints full width. Give the next sheet the other half (.dc-half), or the other side of 38/62 (.dc-wide after .dc-narrow, .dc-narrow after .dc-wide).',
-    });
     out.push(t[i]);
   }
   state.tokens = out;
@@ -1125,7 +1101,6 @@ function dcRows(state) {
 // sheet's title (every `:first-child` heading rule in the package), so the plugin
 // puts a zero-height `.dc-pu-spacer` ahead of it and the heading stays a sub-head.
 // The author writes nothing extra.
-const PU_SPACER = '<div class="dc-pu-spacer"></div>\n';
 
 function dcContinuations(state) {
   const t = state.tokens;
@@ -1134,7 +1109,7 @@ function dcContinuations(state) {
     if (!hasClass(t[i], 'dc-pu-cont')) continue;
     const next = t[i + 1];
     if (next?.type !== 'heading_open' || !['h2', 'h3'].includes(next.tag)) continue;
-    t.splice(i + 1, 0, makeToken('html_block', PU_SPACER));
+    t.splice(i + 1, 0, openToken('dc-pu-spacer'), closeToken());
   }
 }
 
@@ -1452,7 +1427,10 @@ function dcPageScopes(state) {
   for (const tok of state.tokens) {
     const kind = tok.type === 'layout_marker' ? tok.meta.kind : null;
     if (PAGE_SCOPES.includes(kind)) {
-      if (kind !== 'skill') while (open.length && open.at(-1).kind === 'skill') open.pop();
+      // Core auto-closes a sibling and everything inside it. Mirror that
+      // here, or a later @page closes/reopens skills and paths already gone.
+      const depth = PAGE_SCOPES.indexOf(kind);
+      while (open.length && PAGE_SCOPES.indexOf(open.at(-1).kind) >= depth) open.pop();
       open.push({ kind, attrs: tok.meta.attrs || {} });
     } else if (kind?.startsWith('end-') && PAGE_SCOPES.includes(kind.slice(4))) {
       const at = open.findLastIndex((s) => s.kind === kind.slice(4));
@@ -1488,7 +1466,16 @@ function dcScopeOrigins(state) {
   const last = {};
   for (const tok of state.tokens) {
     if (tok.type !== 'layout_component_open' || !PAGE_SCOPES.includes(tok.meta.kind)) continue;
-    if (hasClass(tok, SCOPE_CONT[tok.meta.kind])) tok.dcOrigin = last[tok.meta.kind]?.dcOrigin || last[tok.meta.kind];
+    const continuation = SCOPE_CONT[tok.meta.kind];
+    if (hasClass(tok, continuation)) {
+      tok.dcOrigin = last[tok.meta.kind]?.dcOrigin || last[tok.meta.kind];
+      // Only the path's continuation class has a visual style. Once the
+      // internal origin is recorded, do not expose unstyled bookkeeping
+      // classes to the rendered markup or Gutterpress's class diagnostics.
+      if (tok.meta.kind !== 'learning-path') {
+        tok.attrSet('class', classesOf(tok).filter((cls) => cls !== continuation).join(' '));
+      }
+    }
     last[tok.meta.kind] = tok;
   }
 }
@@ -1526,8 +1513,8 @@ function pathShell(tokens, ref, md) {
 
     // Blockquote after the title = subtitle.
     if (tok.type === 'blockquote_open' && titled) {
-      const quote = quoteHtml(tokens, i, md);
-      out.push(makeToken('html_block', '<div class="dc-intro">' + quote.html + '</div>\n'));
+      const quote = quoteInline(tokens, i);
+      out.push(openToken('dc-intro'), ...(quote.inline ? [quote.inline] : []), closeToken());
       i = quote.end;
       continue;
     }
@@ -1571,9 +1558,9 @@ function dcLearningPaths(state) {
     if (end < 0) end = body.length;
     return [
       open,
-      makeToken('html_block', '<div class="dc-path-shell">\n'),
+      openToken('dc-path-shell'),
       ...pathShell(body.slice(0, end), ref, state.md),
-      makeToken('html_block', '</div>\n'),
+      closeToken(),
       ...body.slice(end),
       close,
     ];
@@ -1733,7 +1720,6 @@ function emitCard(card, html) {
 function cardOpenHtml(card, cont, cut = false) {
   const tok = makeToken('html_block');
   tok.attrs = card.open.attrs.map(([k, v]) => [k, v]);
-  if (hasClass(tok, SCOPE_CONT.skill)) tok.attrSet('class', classesOf(tok).filter((c) => c !== SCOPE_CONT.skill).join(' '));
   if (cont) addTokenClassAfter(tok, 'dc-skill-card', 'dc-skill-card-cont');
   if (cut) addTokenClassAfter(tok, 'dc-skill-card', 'dc-skill-card-cut');
   tok.attrs.push(['name', slugify(card.title.name)]);
@@ -1869,13 +1855,19 @@ function rungTier(text) {
 // The trailing "(20)" of a rung heading is wrapped in `span.dc-rung-band`, so
 // the band can be set in the label face: the display font has no parentheses.
 function markRungBand(inline) {
+  wrapTrailing(inline, /^([\s\S]*?)(\([^()]*\))(\s*)$/, 'dc-rung-band');
+}
+
+// Wrap the end of an inline's last text in `<span class="cls">`: `pattern`
+// splits that text into what comes before, the part to wrap, and what follows.
+function wrapTrailing(inline, pattern, cls) {
   const kids = inline.children || [];
   const last = kids[kids.length - 1];
-  const m = last?.type === 'text' && /^([\s\S]*?)(\([^()]*\))(\s*)$/.exec(last.content);
+  const m = last?.type === 'text' && pattern.exec(last.content);
   if (!m) return;
   const text = (content) => Object.assign(makeToken('text', content), { level: last.level });
   const html = (content) => Object.assign(makeToken('html_inline', content), { level: last.level });
-  kids.splice(kids.length - 1, 1, ...(m[1] ? [text(m[1])] : []), html('<span class="dc-rung-band">'), text(m[2]), html('</span>'), ...(m[3] ? [text(m[3])] : []));
+  kids.splice(kids.length - 1, 1, ...(m[1] ? [text(m[1])] : []), html('<span class="' + cls + '">'), text(m[2]), html('</span>'), ...(m[3] ? [text(m[3])] : []));
 }
 
 /**
@@ -1893,8 +1885,8 @@ function dcLadders(state) {
     const endRung = () => {
       if (!rung) return;
       // a rung's closing bold line is the rung's kicker
-      markKickerBefore(out, out.length, 'html_block');
-      out.push(makeToken('html_block', '</div>\n</div>\n'));
+      markKickerBefore(out, out.length, 'div_open');
+      out.push(closeToken(), closeToken());
       rung = false;
     };
     for (let i = 1; i < run.length - 1; i++) {
@@ -1903,10 +1895,10 @@ function dcLadders(state) {
         endRung();
         const tier = rungTier(run[i + 1]?.content);
         if (tier) {
-          out.push(makeToken('html_block', '<div class="dc-rung ' + tier + '">\n'));
+          out.push(openToken('dc-rung ' + tier));
           addTokenClass(tok, 'dc-rung-title');
           markRungBand(run[i + 1]);
-          out.push(tok, run[i + 1], run[i + 2], makeToken('html_block', '<div class="dc-rung-body">\n'));
+          out.push(tok, run[i + 1], run[i + 2], openToken('dc-rung-body'));
           rung = true;
           i += 2;
           continue;
@@ -1929,15 +1921,13 @@ function dcLadders(state) {
  * nothing after its heading has no body.
  */
 function dcCards(state) {
-  const md = state.md;
-  const html = (text) => makeToken('html_block', text);
   forEachComponent(state.tokens, 'card', (run) => {
     const out = [];
     let headed = false;
     let bodied = false;
     let footer = null;
     const openBody = () => {
-      if (!bodied) out.push(html('<div class="dc-card-body">\n'));
+      if (!bodied) out.push(openToken('dc-card-body'));
       bodied = true;
     };
 
@@ -1945,17 +1935,17 @@ function dcCards(state) {
     for (let i = 0; i < content.length; i++) {
       const tok = content[i];
       if (tok.type === 'heading_open' && tok.tag === 'h4' && !headed) {
-        let title = renderInlineChildren(content[i + 1], md);
+        const title = content[i + 1];
         // A lightbox's title that ends in a number ("BODY TAX: 2") lights it as a value.
-        if (hasClass(run[0], 'dc-card-lightbox')) title = title.replace(/(\d+)\s*$/, '<span class="dc-lit-value">$1</span>');
-        out.push(html('<div class="dc-card-heading">' + title + '</div>\n'));
+        if (hasClass(run[0], 'dc-card-lightbox')) wrapTrailing(title, /^([\s\S]*?)(\d+)(\s*)$/, 'dc-lit-value');
+        out.push(openToken('dc-card-heading'), title, closeToken());
         headed = true;
         i += 2; // skip inline + heading_close
         continue;
       }
       if (tok.type === 'blockquote_open' && headed && !bodied) {
-        const quote = quoteHtml(content, i, md);
-        out.push(html('<div class="dc-card-pull">' + quote.html + '</div>\n'));
+        const quote = quoteInline(content, i);
+        out.push(openToken('dc-card-pull'), ...(quote.inline ? [quote.inline] : []), closeToken());
         openBody();
         i = quote.end;
         continue;
@@ -1965,7 +1955,7 @@ function dcCards(state) {
       out.push(tok);
     }
     if (footer) addTokenClass(footer, 'dc-card-footer');
-    if (bodied) out.push(html('</div>\n'));
+    if (bodied) out.push(closeToken());
     return [run[0], ...out, run[run.length - 1]];
   });
 }
@@ -2072,7 +2062,7 @@ function dcCallouts(state) {
       addTokenClass(rest[0], 'dc-alert-label');
       return;
     }
-    const label = makeToken('html_block', '<span class="dc-alert-label">' + esc(CALLOUTS[variant].label) + '</span>\n');
+    const label = makeToken('html_block', alertLabelHtml(esc(CALLOUTS[variant].label)));
     return [open, label, ...rest];
   });
 }
@@ -2355,7 +2345,7 @@ export const markers = {
       // A scene's obstacle the crew must beat (a chase leg, a heist beat): hazard chrome (section.css).
       challenge: 'dc-section-panel dc-section-challenge',
       // A lore sheet for a place: its tag is lit (styles/components/neon.css).
-      district: 'dc-section-panel dc-section-lore dc-section-district dc-lit',
+      district: 'dc-section-panel dc-section-lore dc-lit',
       catalog: 'dc-section-panel dc-catalog',
       weapons: 'dc-section-panel dc-catalog dc-section-weapons',
       explosives: 'dc-section-panel dc-catalog dc-section-explosives',
@@ -2384,19 +2374,12 @@ export const markers = {
       'citizen-file': 'dc-page-citizen-file',
       'specialty-catalog': 'dc-page-specialty-catalog',
       // Stone walls instead of the brick (page-rules.css, dc-native.css §2d).
-      'wall-1': 'dc-page-wall-1',
       'wall-2': 'dc-page-wall-2',
-      'wall-3': 'dc-page-wall-3',
       'wall-4': 'dc-page-wall-4',
-      'wall-5': 'dc-page-wall-5',
       'wall-6': 'dc-page-wall-6',
       'wall-7': 'dc-page-wall-7',   // rusted steel plate (scripts/wall-metal.py)
-      'wall-8': 'dc-page-wall-8',   // circuits set into the wall (scripts/wall-circuit.py)
-      'wall-9': 'dc-page-wall-9',   // moss and fungus on stone (scripts/wall-moss.py)
       'wall-10': 'dc-page-wall-10', // a dingy operating room's tiles (scripts/wall-surgery.py)
       'wall-11': 'dc-page-wall-11', // metal and rock pulled into the aether (scripts/wall-aether.py)
-      'wall-12': 'dc-page-wall-12', // a technosorcerer's lab (scripts/wall-techlab.py)
-      'wall-13': 'dc-page-wall-13', // a bazaar's back wall (scripts/wall-bazaar.py)
       'wall-14': 'dc-page-wall-14', // wall 6's setts with a priest's marks: soot rings, sigils, knife cuts (scripts/wall-proxy.py)
     },
   },
@@ -2429,7 +2412,6 @@ export const markers = {
 /**
  * The default export Gutterpress loads. It registers the core rules, in an order
  * that matters:
- *   - dc_raw_html runs first, so it sees only the HTML the author wrote.
  *   - dc_alerts replaces each `> [!TYPE]` blockquote with html_block tokens, so
  *     the rules after it never see an alert as a quote.
  *   - dc_roll_the_die turns the phrase into tokens that dc_die_calls reads.
@@ -2445,11 +2427,10 @@ export const markers = {
  *   - dc_heading_fit is last, so it measures a heading's final text and leaves
  *     alone one another rule put markup in.
  */
-export default function dimmCityPlugin(md, options = {}) {
+export default function dimmCityPlugin(md) {
   Token ??= new md.core.State('', md, {}).Token;
   registerSkillContinueBridge(md);
 
-  if (options.rawHtml !== 'off') md.core.ruler.push('dc_raw_html', rawHtmlWarnings);
   md.core.ruler.push('dc_alerts', dcAlertsTransform);
   md.core.ruler.push('dc_rows', dcRows);
   md.core.ruler.push('dc_steps', dcSteps);

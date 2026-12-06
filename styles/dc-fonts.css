@@ -39,7 +39,7 @@
    consuming book's own `styles:` sheets stay unlayered by the engine and
    beat this whole `ext.gp-dimm-city` stack — dc-native.css included —
    automatically, at any specificity, so a book needs no layer of its own to
-   win (see docs/css-architecture.md). */
+   win (see docs/css.md). */
 @layer dc.tokens, dc.base, dc.components, dc.templates, dc.pages;
 
 /* ── WEBFONTS (local) ─────────────────────────────────────────────────────── */

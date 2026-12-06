@@ -615,8 +615,8 @@ hr:has(+ :is(h1, h2, h3, h4, h5, h6, table,
 
 /* ── Specialty art full-page plate ─────────────────────────────────────────── */
 .dc-specialty-art {
-  width: var(--gp-page-width, 8.625in);
-  height: var(--gp-page-height, 11.25in);
+  width: var(--gp-page-width);
+  height: var(--gp-page-height);
   /* Its break is in page-templates.css (SPECIALTY BREAK CONTROL). */
   margin: 0;
   overflow: hidden;
