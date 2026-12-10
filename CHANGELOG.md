@@ -5,6 +5,13 @@ All notable changes to gp-dimm-city are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The release workflow refuses to
 cut a version that has no `## [X.Y.Z]` heading below.
 
+## [Unreleased]
+
+### Changed
+
+- `homepage` in `package.json` is now https://dimm.city/tools/gutterpress, and
+  the README links to Dimm City RPG and the Gutterpress product page.
+
 ## [1.10.6] - 2026-12-06
 
 ### Changed
