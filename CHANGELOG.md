@@ -5,6 +5,17 @@ All notable changes to gp-dimm-city are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The release workflow refuses to
 cut a version that has no `## [X.Y.Z]` heading below.
 
+## [Unreleased]
+
+### Fixed
+
+- **No stray marks at the foot of a page.** The first skill card after an `@page` inside
+  a learning path started 4px above the page, and a tilted `.dc-pu-plate` or
+  `.dc-pu-cutout` that opened a page lifted a corner above it. The PDF printed each piece
+  at the foot of the page before: a dark line under the folio, or a sliver of the
+  picture's frame. The card now starts on the page's top edge, and the pictures turn
+  about their top corner, so one side hangs a little lower than it did.
+
 ## [1.10.6] - 2026-12-06
 
 ### Changed

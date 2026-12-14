@@ -58,6 +58,10 @@ component looks and is used is the design guide. This page is how to write the C
 - **Text is opaque, and no `filter` on an element that holds text** (it prints as a
   picture). Translucent shadows and tints are fine.
 - **Images and wall tiles at 300 DPI.**
+- **A box stays inside its page's top and foot.** The PDF cuts whatever rises above the
+  top of the page's text area, or drops below its foot, and prints the piece on the page
+  before or after. A tilt turns about the top corner it would lift (`transform-origin`),
+  and a box that can open a page has no negative top margin there.
 
 ## Files and layers
 

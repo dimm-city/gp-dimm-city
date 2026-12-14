@@ -655,8 +655,11 @@
    and its tab's outline printed as a dark line at the foot of the page
    before. There it starts on the page's top edge instead. An empty block
    between the two (an `@columns` with nothing in it) passes the margin
-   straight through, so the card after one is the same case. */
-:is(.gp-page-break, .gp-page-break + :empty) + .dc-skill-card {
+   straight through, so the card after one is the same case. So is the first
+   card of a path that an `@page` re-opened (plugin.js, dcPageScopes): the
+   path is the first thing on that page. */
+:is(.gp-page-break, .gp-page-break + :empty) + .dc-skill-card,
+.dc-path-cont > .dc-skill-card:first-child {
   margin-top: 0;
 }
 
