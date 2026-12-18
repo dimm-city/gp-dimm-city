@@ -95,6 +95,7 @@ Every live entry in the package's `components.yaml`: the markers, the classes yo
 | `.dc-h3` `.dc-h4` `.dc-h5` `.dc-h6` | Give a heading, or a paragraph, the look of a lower level without changing its place in the outline. |
 | `.dc-img-float-left` `.dc-img-float-right` | Float an image to one side at 44% of the column, text wrapping beside it (core's .gp-left and .gp-right do the same). |
 | `.dc-sidebar` | Float a callout to the right at about a third of the width, body text wrapping on its left. |
+| `.dc-no-title` | Hide a faction or creature card's name plate from screen readers, for a page that already names the record. |
 
 ## Classes and HTML you write
 

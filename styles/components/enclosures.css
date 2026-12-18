@@ -389,6 +389,12 @@
   color: var(--dc-faction-title);
   break-after: avoid;
 }
+/* `.dc-no-title` (the page names the record): the plate is drawn as ever and
+   hidden from assistive technology (aria-hidden, set by the plugin); it keeps with
+   the text under it either way. */
+.dc-no-title > :is(h3, h4)[aria-hidden='true']:first-of-type {
+  break-after: avoid;
+}
 /* The first paragraph keeps with the next, so a profile never leaves just its
    name and one line at a page foot (the card moves over, or splits later). */
 .dc-card.dc-faction > p:first-of-type {

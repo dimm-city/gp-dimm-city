@@ -118,7 +118,7 @@ components/cards.css:862               srgb --ink 6% --paper-cream              
 components/chrome.css:278              srgb --ink 35% --paper-cream                     #b0b0b0  C24 M18 Y18 K8       68   24    8
 components/data.css:826                srgb --brand-magenta 38% --paper-cream           #edabce  C5 M34 Y1 K0         40   34    1
 components/enclosures.css:121          srgb --crimson 40% --paper-cream                 #f3a8a4  C2 M35 Y24 K1        62   35    1
-components/enclosures.css:433          srgb --brand-violet 72% --ink                    #522969  C58 M92 Y2 K38      190   92    2
+components/enclosures.css:439          srgb --brand-violet 72% --ink                    #522969  C58 M92 Y2 K38      190   92    2
 components/specialty-identity.css:163  srgb --paper-cream 34% --augmerc-accent          #57d3e3  C50 M0 Y9 K0         59   50    9
 components/specialty-identity.css:191  srgb --paper-cream 45% --cybersurgeon-accent     #cfd6d8  C17 M9 Y10 K0        36   17    9
 components/specialty-identity.css:210  srgb --technosorcerer-accent 87% --paper-cream   #da672a  C0 M60 Y100 K11     171  100   11
