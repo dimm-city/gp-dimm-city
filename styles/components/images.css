@@ -91,11 +91,20 @@
 /* ── Paste-up art (paste-up.css) ────────────────────────────────
    Art pasted to the wall. A cut-out is pinned; a plate is a framed print: a
    cream frame, one hard shadow, a tilt. A plate is 40% of
-   the column unless core's `.gp-size-NN` on the image sets its width. */
-.dc-pu-cutout { display: block; width: 55%; height: auto; margin: var(--space-sm) 8% 0 auto; transform: rotate(5deg); }
+   the column unless core's `.gp-size-NN` on the image sets its width.
+   Each turns about the top corner its tilt would lift, and sits 1px lower, so
+   nothing rises above the image's box: turned about its middle, the corner of
+   an image that opened a page rose above the page, and the PDF printed that
+   corner at the foot of the page before (turned on the box's very edge, the
+   corner's soft edge still did, as a hairline). */
+.dc-pu-cutout {
+  display: block; width: 55%; height: auto; margin: var(--space-sm) 8% 0 auto;
+  transform: translateY(1px) rotate(5deg); transform-origin: 0 0;
+}
 .dc-pu-plate {
   display: block; width: 40%; height: auto; margin: var(--space-lg) auto 0; box-sizing: border-box;
-  border: 6px solid var(--paper-cream); box-shadow: 3px 3px 0 var(--shadow-ink); transform: rotate(-1.5deg);
+  border: 6px solid var(--paper-cream); box-shadow: 3px 3px 0 var(--shadow-ink);
+  transform: translateY(1px) rotate(-1.5deg); transform-origin: 100% 0;
 }
 .dc-pu-plate[class*="gp-size-"] { width: revert-layer; }
 
