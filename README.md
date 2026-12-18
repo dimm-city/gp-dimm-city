@@ -6,6 +6,10 @@ templates that the Dimm City TTRPG books are set in. Install it into a book
 and write `@skill`, `@specialty`, `@learning-path`, `@callout` and the rest;
 the package renders them and prints them.
 
+It is the house style of [Dimm City RPG](https://dimm.city), a Creaturepunk
+tabletop roleplaying game. More about Gutterpress:
+[dimm.city/tools/gutterpress](https://dimm.city/tools/gutterpress).
+
 ## Install
 
 **In the Gutterpress app:** open the book, then Book setup → Extensions, search
