@@ -1340,6 +1340,17 @@ components:
     breaks: "break-inside: avoid"
     notes: "A placement, not a look: float right at --sidebar-width with text wrapping on its left; the callout or the human-callout inside carries the box. It replaces the @sidebar marker, which drew its own box."
 
+  - name: no-title
+    status: live
+    origin: author
+    modifier: dc-no-title
+    description: "Hide a faction or creature card's name plate from screen readers, for a page that already names the record."
+    recipe: "@faction megacorp .dc-no-title  |  @npc-stat .dc-no-title  |  @section npc .dc-no-title"
+    emits: .dc-no-title (on the card), aria-hidden="true" on the card's name heading
+    css: [styles/components/enclosures.css]
+    breaks: "no change"
+    notes: "For a host whose page already has the record's name as its h1: the card's first heading (the #### name) is drawn exactly as before, same element and classes, so the look and the print are the same, but it carries aria-hidden=\"true\", so a screen reader meets the name once. Only the card's first block is read, and only when it is a heading. Without the class nothing changes. A name written as plain text ahead of the heading is not touched."
+
   # ── Unimplemented: documented or authored, never built ────────────────
   - name: skill-card-continuation-marker
     status: unimplemented

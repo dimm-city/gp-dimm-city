@@ -5,6 +5,24 @@ All notable changes to gp-dimm-city are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The release workflow refuses to
 cut a version that has no `## [X.Y.Z]` heading below.
 
+## [Unreleased]
+
+### Added
+
+- **`.dc-no-title` on `@faction` and `@npc-stat`.** For a page that already names the
+  record (an `h1`): the card's name plate is drawn as before and carries
+  `aria-hidden="true"`, so a screen reader does not meet the name twice. Without the
+  class nothing changes. (#159)
+
+### Changed
+
+- **The outcome ladder is a table to a screen reader.** `.dc-outcomes` (from `@outcome`,
+  a table of the five bands, a skill card's ladder) has `role="table"` and
+  `aria-label="Outcomes"`; its head bar and each row are `role="row"`, the head's cells
+  `role="columnheader"`, the key and text `role="cell"`, and a label bar that only says
+  "Outcomes" is `aria-hidden`. No change to the look or the PDF. A host that added these
+  roles itself no longer needs to. (#158)
+
 ## [1.10.7] - 2026-12-15
 
 ### Fixed

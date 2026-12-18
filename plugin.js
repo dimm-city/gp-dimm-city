@@ -455,22 +455,31 @@ function ladderRows(table) {
 // label bar over the two columns. With no header text the bar says "Outcomes".
 function outcomeRowsHtml(rows, md, head = []) {
   let html = head.some((cell) => cell.trim())
-    ? '  <div class="dc-outcomes-label dc-outcomes-head">' + head.map((cell) => '<span>' + md.renderInline(cell.trim()) + '</span>').join('') + '</div>\n'
-    : '  <div class="dc-outcomes-label">Outcomes</div>\n';
+    ? '  <div role="row" class="dc-outcomes-label dc-outcomes-head">' + head.map((cell) => '<span role="columnheader">' + md.renderInline(cell.trim()) + '</span>').join('') + '</div>\n'
+    : '  <div aria-hidden="true" class="dc-outcomes-label">Outcomes</div>\n';
   rows.forEach(({ tier, name, roll, text }) => {
-    html += '  <div class="dc-outcome-row ' + tier + '">\n';
-    html += '    <span class="dc-outcome-key tier-' + tier + '"><span class="dc-outcome-name">' + esc(name) + '</span><span class="dc-outcome-roll">' + esc(roll.replace(/(\d)\s*--\s*(\d)/g, '$1\u2013$2')) + '</span></span>\n';
-    html += '    <span class="dc-outcome-text">' + md.renderInline(text) + '</span>\n';
+    html += '  <div role="row" class="dc-outcome-row ' + tier + '">\n';
+    html += '    <span role="cell" class="dc-outcome-key tier-' + tier + '"><span class="dc-outcome-name">' + esc(name) + '</span><span class="dc-outcome-roll">' + esc(roll.replace(/(\d)\s*--\s*(\d)/g, '$1\u2013$2')) + '</span></span>\n';
+    html += '    <span role="cell" class="dc-outcome-text">' + md.renderInline(text) + '</span>\n';
     html += '  </div>\n';
   });
   return html;
+}
+
+// The ladder is a table to a screen reader: the wrapper says so and names it, the
+// label bar and each row are rows, and the cells are cells (outcomeRowsHtml).
+// The roles come before `class` (as the dimm-city-web post-process wrote them),
+// and an author's own `role` or `aria-label` on the wrapper is kept instead.
+function ladderTableAttrs(attrs) {
+  const has = (name) => attrs.some(([n]) => n === name);
+  return [...(has('role') ? [] : [['role', 'table']]), ...(has('aria-label') ? [] : [['aria-label', 'Outcomes']])];
 }
 
 // A table of the five standard bands: tier and name come from the band. The
 // ladder replaces the table, so what the author wrote on the table (`{#id
 // .class}`) and what the renderer threaded on it move to the ladder.
 function buildLadderBlock({ head, rows }, md, table) {
-  const attrs = mergeAttrs('dc-outcomes', table.attrs || []);
+  const attrs = [...ladderTableAttrs(table.attrs || []), ...mergeAttrs('dc-outcomes', table.attrs || [])];
   return '<div' + md.renderer.renderAttrs({ attrs }) + '>\n' + outcomeRowsHtml(rows, md, head) + '</div>\n';
 }
 
@@ -1976,6 +1985,7 @@ function tierOfName(name) {
 
 function dcOutcomes(state) {
   forEachComponent(state.tokens, 'outcome', (run) => {
+    run[0].attrs = [...ladderTableAttrs(run[0].attrs || []), ...(run[0].attrs || [])];
     const lines = [];
     let depth = 0;
     for (let i = 1; i < run.length - 1; i++) {
@@ -2077,6 +2087,22 @@ function dcFactions(state) {
     const kind = open.meta.variant;
     if (open.meta.labelled || !Object.hasOwn(FACTION_KINDS, kind)) return;
     return [open, makeToken('html_block', '<span class="dc-faction-kind">' + esc(FACTION_KINDS[kind]) + '</span>\n'), ...rest];
+  });
+}
+
+/**
+ * `.dc-no-title` on `@faction` or `@npc-stat`: the page already names the record
+ * (its `h1`), so the card's name plate is for the eye alone. The plate keeps its
+ * element and classes, so the look is the same, and is hidden from assistive
+ * technology: no second heading follows the page's. Without the class nothing changes.
+ */
+function dcNoTitle(state) {
+  const tokens = state.tokens;
+  tokens.forEach((open, i) => {
+    if ((open.type !== 'layout_component_open' && open.type !== 'layout_section_open') || !hasClass(open, 'dc-no-title')) return;
+    if (open.meta?.kind !== 'faction' && !hasClass(open, 'dc-npc-stat')) return;
+    const title = tokens.slice(i + 1).find((tok) => tok.type !== 'html_block');
+    if (title?.type === 'heading_open') title.attrSet('aria-hidden', 'true');
   });
 }
 
@@ -2451,6 +2477,7 @@ export default function dimmCityPlugin(md) {
 
   md.core.ruler.push('dc_callouts', dcCallouts);
   md.core.ruler.push('dc_factions', dcFactions);
+  md.core.ruler.push('dc_no_title', dcNoTitle);
   md.core.ruler.push('dc_gear', dcGear);
   md.core.ruler.push('dc_entry_costs', dcEntryCosts);
   md.core.ruler.push('dc_fields', dcFields);

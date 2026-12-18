@@ -215,7 +215,7 @@ describe("behaviour carried from the book repo", () => {
     const outcomeHtml = renderGp(outcomeTable).html;
     const macroHtml = renderGp(outcomeMacro).html;
 
-    expect(outcomeHtml).toMatch(/<div class="dc-outcomes">/);
+    expect(outcomeHtml).toMatch(/<div role="table" aria-label="Outcomes" class="dc-outcomes">/);
     expect(outcomeHtml).toContain(`<strong>${ROLL_HTML}</strong> but not <code>ROLL THE DIE!</code>`);
     expect(outcomeHtml).not.toMatch(/<table>/);
     expect(countRolls(macroHtml)).toBe(1);
@@ -668,8 +668,8 @@ describe("declared specialty, learning path and skill", () => {
       expect(html).toContain('<p class="dc-flavor">Flavor.</p>');
       expect(html).toContain('<div class="dc-ability">');
       expect(html).toContain('<span class="dc-ap variable">2–X AP</span>');
-      expect(html).toContain('<div class="dc-outcomes">');
-      expect(html).toContain('<div class="dc-outcomes-label dc-outcomes-head"><span>Roll</span><span>Outcome</span></div>');
+      expect(html).toContain('<div role="table" aria-label="Outcomes" class="dc-outcomes">');
+      expect(html).toContain('<div role="row" class="dc-outcomes-label dc-outcomes-head"><span role="columnheader">Roll</span><span role="columnheader">Outcome</span></div>');
       expect(count(html, />Outcomes</g)).toBe(0); // the "##### Outcomes" sub-header is swallowed: the table carries its own header
       expect(html).not.toContain("<h5");
       expect(html).toContain('<div class="dc-sub-header">A real sub-header</div>');
@@ -809,19 +809,19 @@ describe("declared specialty, learning path and skill", () => {
       test("a list of the five bands is the outcome ladder", () => {
         const html = skill("**ROLL THE DIE!**", "", "1. **20** Crit text.", "2. **11-19** Hit text.", "3. **6-10** Mixed.", "4. **2-5** Miss.", "5. **1** Fail.");
         expect(chip(html)).toEqual([]);
-        expect(html).toContain('<div class="dc-outcomes">');
-        expect(html).toContain("<span>Roll</span><span>Outcome</span>");
+        expect(html).toContain('<div role="table" aria-label="Outcomes" class="dc-outcomes">');
+        expect(html).toContain('<span role="columnheader">Roll</span><span role="columnheader">Outcome</span>');
         expect(html).toContain('<span class="dc-outcome-roll">11–19</span>');
-        expect(html).toContain('<span class="dc-outcome-text">Hit text.</span>');
+        expect(html).toContain('<span role="cell" class="dc-outcome-text">Hit text.</span>');
         expect(html).not.toContain(" AP");
       });
 
       test("an ability's own set of die results is the ladder too, each band in its tier; a name stays bold", () => {
         const html = skill("1. **1-10** Low.", "2. **11–15: Mid** Middle.", "3. **16–19** High.", "4. **20** Top.");
         expect(chip(html)).toEqual([]);
-        expect(html).toContain('<div class="dc-outcomes">');
+        expect(html).toContain('<div role="table" aria-label="Outcomes" class="dc-outcomes">');
         expect([...html.matchAll(/class="dc-outcome-row (\w+)"/g)].map((m) => m[1])).toEqual(["miss", "hit", "hit", "crit"]);
-        expect(html).toContain('<span class="dc-outcome-roll">11–15</span></span>\n    <span class="dc-outcome-text"><strong>Mid</strong> Middle.</span>');
+        expect(html).toContain('<span class="dc-outcome-roll">11–15</span></span>\n    <span role="cell" class="dc-outcome-text"><strong>Mid</strong> Middle.</span>');
         expect(html).not.toContain("dc-roll-table");
       });
 
@@ -873,7 +873,7 @@ describe("declared specialty, learning path and skill", () => {
         expect(six).toContain('<span class="dc-roll-table-die">d6</span>');
         expect(six).toContain("<td>5–6</td>");
         const planewalk = skill("1. **20** a", "2. **11-19** b", "3. **6-10** c", "4. **2-5** d", "5. **1** e");
-        expect(planewalk).toContain('<div class="dc-outcomes">');
+        expect(planewalk).toContain('<div role="table" aria-label="Outcomes" class="dc-outcomes">');
         for (const bad of [["1. **5** scrap", "2. **10** scrap"], ["1. **1-2** a", "2. **4-6** b"], ["1. **1-4** a", "2. **3-6** b"]]) {
           const html = skill(...bad);
           expect(html).not.toContain("dc-roll-table");
@@ -939,7 +939,7 @@ describe("declared specialty, learning path and skill", () => {
       );
       const { html } = renderGp(src);
       expect(html).toContain('<ol class="dc-steps">');
-      expect(html).toContain('<div class="dc-outcomes">');
+      expect(html).toContain('<div role="table" aria-label="Outcomes" class="dc-outcomes">');
     });
 
     test("@end-skill closes only the skill; stray closers warn", () => {
@@ -1160,12 +1160,12 @@ describe("declared card, outcome and procedure", () => {
 
     test("one row per line, coloured by position, with the label bar", () => {
       const { html, warnings } = renderGp(doc("@outcome", "", ...rows, "", "@end-outcome"));
-      expect(html).toContain('<div class="dc-outcomes">');
-      expect(html).toContain('<div class="dc-outcomes-label">Outcomes</div>');
+      expect(html).toContain('<div role="table" aria-label="Outcomes" class="dc-outcomes">');
+      expect(html).toContain('<div aria-hidden="true" class="dc-outcomes-label">Outcomes</div>');
       expect([...html.matchAll(/class="dc-outcome-row (\w+)"/g)].map((m) => m[1])).toEqual(["crit", "hit", "mixed", "miss", "fail"]);
       expect([...html.matchAll(/dc-outcome-name">([^<]*)</g)].map((m) => m[1])).toEqual(["Triumph", "Success", "Hard Choice", "Failure", "Catastrophe"]);
       expect([...html.matchAll(/dc-outcome-roll">([^<]*)</g)].map((m) => m[1])).toEqual(["20", "11–19", "6–10", "2–5", "1"]);
-      expect(html).toContain('<span class="dc-outcome-text">Best <strong>case</strong>.</span>');
+      expect(html).toContain('<span role="cell" class="dc-outcome-text">Best <strong>case</strong>.</span>');
       expect(warnings).toEqual([]);
     });
 
@@ -1198,7 +1198,7 @@ describe("declared card, outcome and procedure", () => {
 
     test("flush, and any class, ride on the wrapper", () => {
       for (const open of ["@outcome flush", "@outcome .flush-me .dc-flush", "@outcome {.dc-flush}"]) {
-        expect(renderGp(doc(open, "", "20 | A | x", "", "@end-outcome")).html, open).toMatch(/<div class="dc-outcomes [^"]*dc-flush/);
+        expect(renderGp(doc(open, "", "20 | A | x", "", "@end-outcome")).html, open).toMatch(/<div role="table" aria-label="Outcomes" class="dc-outcomes [^"]*dc-flush/);
       }
       expect(renderGp(doc("@outcome", "", "20 | A | x", "", "@end-outcome")).html).not.toContain("dc-flush");
     });
@@ -1206,8 +1206,8 @@ describe("declared card, outcome and procedure", () => {
     test("an outcome table in a skill card and an @outcome in it sit side by side in the card", () => {
       const { html } = renderGp(skill(...bandTable(), "", "@outcome", "", "20 | Crit | Yes.", "", "@end-outcome"));
       expect(count(html, /class="dc-skill-card/g)).toBe(1);
-      expect(count(html, /<div class="dc-outcomes"/g)).toBe(2);
-      expect(html.replace(SEAM_MARKERS, "")).toMatch(/<div class="dc-card-inner">[\s\S]*<div class="dc-outcomes">[\s\S]*Crit<\/span>[\s\S]*<div class="dc-outcomes">[\s\S]*Yes\.[\s\S]*(<\/div>\s*){4}$/);
+      expect(count(html, /<div role="table" aria-label="Outcomes" class="dc-outcomes"/g)).toBe(2);
+      expect(html.replace(SEAM_MARKERS, "")).toMatch(/<div class="dc-card-inner">[\s\S]*<div role="table" aria-label="Outcomes" class="dc-outcomes">[\s\S]*Crit<\/span>[\s\S]*<div role="table" aria-label="Outcomes" class="dc-outcomes">[\s\S]*Yes\.[\s\S]*(<\/div>\s*){4}$/);
     });
 
     test("one left open at the end of the document warns, with core's own message", () => {
@@ -1251,7 +1251,7 @@ describe("declared card, outcome and procedure", () => {
 
   describe("the outcome ladder, recognised by its band values", () => {
     const ladder = (...lines) => renderGp(lines.join("\n")).html;
-    const isLadder = (html) => html.includes('<div class="dc-outcomes"');
+    const isLadder = (html) => html.includes('<div role="table" aria-label="Outcomes" class="dc-outcomes"');
     const tiers = (html) => [...html.matchAll(/class="dc-outcome-row (\w+)"/g)].map((m) => m[1]);
     const rolls = (html) => [...html.matchAll(/dc-outcome-roll">([^<]*)</g)].map((m) => m[1]);
 
@@ -1268,11 +1268,11 @@ describe("declared card, outcome and procedure", () => {
 
     test("the ladder keeps the table's header in its label bar; with no header text the bar says Outcomes", () => {
       const out = ladder(...bandTable(["d20", "Repair **Time**"]));
-      expect(out).toContain('<div class="dc-outcomes-label dc-outcomes-head"><span>d20</span><span>Repair <strong>Time</strong></span></div>');
+      expect(out).toContain('<div role="row" class="dc-outcomes-label dc-outcomes-head"><span role="columnheader">d20</span><span role="columnheader">Repair <strong>Time</strong></span></div>');
       const inSkill = ladder("@skill", "", "#### Risk It", "", ...bandTable(["Roll", "Effect"]), "", "@end-skill");
-      expect(inSkill).toContain('<div class="dc-outcomes-label dc-outcomes-head"><span>Roll</span><span>Effect</span></div>');
+      expect(inSkill).toContain('<div role="row" class="dc-outcomes-label dc-outcomes-head"><span role="columnheader">Roll</span><span role="columnheader">Effect</span></div>');
       const blank = ladder(...bandTable(["", ""]));
-      expect(blank).toContain('<div class="dc-outcomes-label">Outcomes</div>');
+      expect(blank).toContain('<div aria-hidden="true" class="dc-outcomes-label">Outcomes</div>');
     });
 
     test("a band is read however it is typed, and shown the same way", () => {
@@ -1347,23 +1347,45 @@ describe("declared card, outcome and procedure", () => {
 
     test("the result text keeps its inline markdown", () => {
       const out = ladder(...bandTable(["Roll", "Result"], undefined, ["**Triumph.** You win", "B", "C", "D", "E"]));
-      expect(out).toContain('<span class="dc-outcome-text"><strong>Triumph.</strong> You win</span>');
+      expect(out).toContain('<span role="cell" class="dc-outcome-text"><strong>Triumph.</strong> You win</span>');
     });
 
     test("what is written after the table, `{#id .class}`, lands on the ladder: outside a skill card and in one", () => {
       const outside = ladder(...bandTable(), "", "{#roll-x .keep .tight}");
-      expect(outside).toContain('<div class="dc-outcomes keep tight" id="roll-x">');
+      expect(outside).toContain('<div role="table" aria-label="Outcomes" class="dc-outcomes keep tight" id="roll-x">');
       const inSkill = ladder("@skill", "", "#### Risk It", "", ...bandTable(), "", "{#roll-y .keep}", "", "@end-skill");
-      expect(inSkill).toContain('<div class="dc-outcomes keep" id="roll-y">');
+      expect(inSkill).toContain('<div role="table" aria-label="Outcomes" class="dc-outcomes keep" id="roll-y">');
       expect(outside + inSkill).not.toContain("<table");
     });
 
     test("with nothing written on the table the ladder is the bare dc-outcomes div, as before", () => {
-      expect(ladder(...bandTable())).toContain('<div class="dc-outcomes">');
+      expect(ladder(...bandTable())).toContain('<div role="table" aria-label="Outcomes" class="dc-outcomes">');
+    });
+
+    test("the ladder is a table to a screen reader: roles on the wrapper, rows, header and cells, wherever it is emitted", () => {
+      const roles = (html) => ({
+        table: count(html, /<div role="table" aria-label="Outcomes" class="dc-outcomes[ "]/g),
+        rows: count(html, /<div role="row" class="dc-outcome-row /g),
+        cells: count(html, /<span role="cell" class="dc-outcome-(?:key|text)/g),
+        bare: count(html, /<div class="dc-outcome/g) + count(html, /<span class="dc-outcome-(?:key|text)/g),
+      });
+      // a table of the five bands, outside a skill card and in one, and an @outcome
+      const table = ladder(...bandTable());
+      expect(roles(table)).toEqual({ table: 1, rows: 5, cells: 10, bare: 0 });
+      expect(table).toContain('<div role="row" class="dc-outcomes-label dc-outcomes-head"><span role="columnheader">Roll</span><span role="columnheader">Outcome</span></div>');
+      expect(table).not.toContain("aria-hidden");
+      const outcome = renderGp(doc("@outcome", "", "20 | Crit | A", "1 | Fail | B", "", "@end-outcome")).html;
+      expect(roles(outcome)).toEqual({ table: 1, rows: 2, cells: 4, bare: 0 });
+      // no header text: the label bar only says "Outcomes", so it is hidden, and has no header cells
+      expect(outcome).toContain('<div aria-hidden="true" class="dc-outcomes-label">Outcomes</div>');
+      expect(outcome).not.toContain("columnheader");
+      expect(roles(ladder("@skill", "", "#### S | T1", "", ...bandTable(), "", "@end-skill"))).toMatchObject({ table: 1, rows: 5, bare: 0 });
+      // the role comes before the class, and an author's own `role` or `aria-label` is kept
+      expect(ladder(...bandTable(), "", '{aria-label="Repair results"}')).toContain('<div role="table" class="dc-outcomes" aria-label="Repair results">');
     });
 
     test("any other attribute written on the table moves too", () => {
-      expect(ladder(...bandTable(), "", '{#roll-z data-kind="repair"}')).toContain('<div class="dc-outcomes" id="roll-z" data-kind="repair">');
+      expect(ladder(...bandTable(), "", '{#roll-z data-kind="repair"}')).toContain('<div role="table" aria-label="Outcomes" class="dc-outcomes" id="roll-z" data-kind="repair">');
     });
   });
 
@@ -1532,6 +1554,37 @@ describe("the kinds of text, @faction and @npc-stat compact", () => {
       expect(bare).toContain('<div class="dc-card dc-faction">');
       expect(bare).not.toContain("dc-faction-kind");
     });
+  });
+});
+
+describe(".dc-no-title: the page already names the record", () => {
+  const card = (open, end) => renderGp([open, "", "#### Name", "", "Text.", "", end].join("\n"));
+
+  test("a faction's name plate keeps its element and look and is hidden from assistive technology", () => {
+    const { html, warnings } = card("@faction megacorp .dc-no-title", "@end-faction");
+    expect(html).toContain('<div class="dc-card dc-faction dc-faction-megacorp dc-no-title" data-faction="megacorp"><span class="dc-faction-kind">Megacorp</span>');
+    expect(html).toContain('<h4 aria-hidden="true">Name</h4>');
+    expect(warnings).toEqual([]);
+  });
+
+  test("@npc-stat, compact or not, and @section npc are the same", () => {
+    for (const [open, end] of [["@npc-stat .dc-no-title", "@end-npc-stat"], ["@npc-stat compact .dc-no-title", "@end-npc-stat"], ["@section npc .dc-no-title", "@end-section"]]) {
+      const { html, warnings } = card(open, end);
+      expect(html, open).toContain('<h4 aria-hidden="true">Name</h4>');
+      expect(warnings, open).toEqual([]);
+    }
+  });
+
+  test("without the class nothing changes, and a class on another marker does nothing", () => {
+    expect(card("@faction megacorp", "@end-faction").html).toContain("<h4>Name</h4>");
+    expect(card("@npc-stat", "@end-npc-stat").html).not.toContain("aria-hidden");
+    expect(card("@gear .dc-no-title", "@end-gear").html).not.toContain("aria-hidden");
+  });
+
+  test("only the card's own first heading is hidden", () => {
+    const { html } = renderGp(["@faction cult .dc-no-title", "", "#### Name", "", "Text.", "", "##### Hooks", "", "@end-faction"].join("\n"));
+    expect(html.split("aria-hidden").length - 1).toBe(1);
+    expect(html).toContain("<h5>Hooks</h5>");
   });
 });
 
